@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>VENTRO</title>
+<title>VENTRO BY ESTUDIO VENTERO</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -307,7 +307,7 @@
   .es-tex-v { width:44.8px; height:44.8px; border:1px dashed #acacac; display:flex; align-items:center; justify-content:center; font-size:8px; color:#767676; text-align:center; }
 
 
-/* ===== VENTRO · tema monocromo (negro, grises, blanco; líneas finas) ===== */
+/* ===== MODULUM · tema monocromo (negro, grises, blanco; líneas finas) ===== */
 :root { --ink:#0a0a0a; --muted:#6b6b6b; --line:#cfcfcf; --bg:#efefef; --soft:#e6e6e6; --accent:#0a0a0a; --panel:#ffffff; --gris:#a6a6a6; --carbon:#2f2f2f; --pel:#b3261e; --tit:'Inter Tight','Arial Narrow','Helvetica Neue',Arial,sans-serif; }
 body { font-family:'Inter','Helvetica Neue',Arial,system-ui,sans-serif; background:var(--bg); color:var(--ink); letter-spacing:.005em; }
 h1, h2, h3, nav button, th, .ed-mh b, .ed-mat-t, #ed-props .sec, .ed-2dt, .ed-grupo .gt { font-family:var(--tit); text-transform:none; font-weight:500; }
@@ -564,6 +564,8 @@ body:has(#ed-ctx-esc:not(.hidden)) #hdr-ctx { display:flex; }
   #es-gmenu button:disabled { color:#999; cursor:default; }
   #es-gmenu small { font-weight:400; text-transform:none; letter-spacing:0; opacity:.7; }
 
+/* ===== MODULUM v7.2 · navegación y jerarquía visual mejoradas =====
+   Capa añadida sobre v7.1. No modifica la lógica, los IDs ni el editor 3D. */
 @media (min-width: 901px) {
   body:not(.ed-activo) #app:not(.hidden) header {
     position: fixed;
@@ -753,7 +755,9 @@ body:not(.ed-activo) select { min-height: 28.8px; padding: 6.4px 8px; }
   body:not(.ed-activo) .in-stats { grid-template-columns: 1fr; }
   body:not(.ed-activo) .in-st { min-height: 83.2px; }
 }
-  
+
+
+/* ===== MODULUM v7.3 · flujo guiado del editor ===== */
 .ed-flujo {
   flex: 0 0 auto;
   min-height: 38.4px;
@@ -875,6 +879,8 @@ body.ed-activo .ed-ribbon { margin-top: 5.6px; }
   #ed-mas { margin-left: 0; }
 }
 
+
+/* ===== MODULUM v7.4 · edición contextual, historial y guardado ===== */
 .ed-historial {
   display: inline-flex;
   align-items: center;
@@ -982,6 +988,8 @@ body.ed-activo .ed-ribbon { margin-top: 5.6px; }
   .ed-guardado[data-estado="saving"]::before { animation: none; }
 }
 
+
+/* ===== MODULUM v7.5 · escena organizada por tareas ===== */
 #tab-editor.esc #ed-flujo-esc { display: none !important; }
 body.ed-activo #hdr-esc { gap: 1px; overflow-x: auto; scrollbar-width: thin; }
 body.ed-activo #hdr-esc > button { min-height: 30.4px; padding: 5.6px 8px; gap: 4.8px; }
@@ -1093,6 +1101,8 @@ body.ed-activo #hdr-esc > button[data-t="EDITAR"].sin-seleccion { display: none;
   .es-save-state { display: none; }
 }
 
+
+/* ===== MODULUM v7.7 · recorrido editable y planos ortogonales ===== */
 #es-walk { min-width: 83.2px; }
 #es-walk.on { color: #0a0a0a; border-color: #fff; background: #fff; }
 .walk-hud {
@@ -1187,20 +1197,24 @@ body.walk-mode #ed-3d canvas { cursor: none !important; }
   .walk-info, .walk-blocked { transition: none; }
 }
 
+/* ===== MODULUM v7.8 · flujo cerrado de escena ===== */
 body.scene-flow header nav > button,
 body.scene-flow header nav > [data-tab-ayuda],
 body.scene-flow header nav > #usuario { display: none !important; }
 body.scene-flow header nav { margin-left: 14.4px; }
 body.scene-flow header nav #hdr-esc-info { margin-left: auto; }
 
+/* ===== MODULUM v7.9 · visualización global al 80 % ===== */
 @media print {
   html { zoom: 1; }
 }
 
+/* ===== MODULUM v7.10 · ancho útil completo ===== */
 @media (min-width: 901px) {
   body:not(.ed-activo) #app:not(.hidden) main { width: auto; }
 }
 
+/* ===== MODULUM v7.11 · ficha QR de producción ===== */
 .pieza-qr-view { position:fixed; inset:0; z-index:10000; overflow:auto; padding:22.4px; background:#ededed; color:#111; }
 .pieza-qr-sheet { width:min(864px,100%); margin:auto; padding:19.2px; border:1px solid #bdbdbd; background:#fff; }
 .pieza-qr-head { display:flex; justify-content:space-between; gap:16px; align-items:flex-start; padding-bottom:12.8px; border-bottom:2px solid #111; }
@@ -1223,7 +1237,7 @@ body.scene-flow header nav #hdr-esc-info { margin-left: auto; }
   .pieza-qr-sheet { padding:11.2px; }
   .pieza-qr-grid,.pieza-qr-faces { grid-template-columns:1fr; }
 }
-  
+/* === MODULUM RESPONSIVE BASE (MOVIL, TABLET, PC) === */
 html, body {
   max-width: 100%;
   overflow-x: hidden;
@@ -1485,9 +1499,9 @@ body:is([data-rol="asesor"], [data-rol="produccion"], [data-rol="lectura"]) :is(
   @media (max-width:640px) { .em-wrap { grid-template-columns:1fr; } .em-izq { border-right:0; border-bottom:1px solid var(--line); padding:0 0 8px; max-height:none; } .em-der { max-height:none; } }
 </style>
 
-<meta name="application-name" content="MODULUM" />
-<meta name="apple-mobile-web-app-title" content="MODULUM" />
-<meta name="description" content="Sistema de diseño modular, cotizaciones y escenas MODULUM." />
+<meta name="application-name" content="VENTRO BY ESTUDIO VENTERO" />
+<meta name="apple-mobile-web-app-title" content="VENTRO BY ESTUDIO VENTERO" />
+<meta name="description" content="Sistema de diseño modular, cotizaciones y escenas VENTRO." />
 <meta name="theme-color" content="#0f172a" />
 
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1497,7 +1511,7 @@ body:is([data-rol="asesor"], [data-rol="produccion"], [data-rol="lectura"]) :is(
 
 <link rel="manifest" href="./manifest.json" />
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-  <script type="module" crossorigin src="./assets/app-DPqT5fdI.js"></script>
+  <script type="module" crossorigin src="./assets/app-DcY9ydUl.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/preload-helper-lMf9uHy8.js">
 </head>
 <body>
@@ -1531,7 +1545,7 @@ body:is([data-rol="asesor"], [data-rol="produccion"], [data-rol="lectura"]) :is(
 </div>
 
 <div id="login" class="card">
-  <div class="lg-marca"><svg class="mono" viewBox="0 0 40 28" aria-hidden="true"><rect x="0" y="0" width="3.2" height="28" fill="currentColor"/><path d="M8.5 0H14L27.5 28H22Z" fill="currentColor"/><rect x="36.8" y="0" width="3.2" height="28" fill="currentColor"/></svg><span>MODULUM</span></div>
+  <div class="lg-marca"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iODAwIiB6b29tQW5kUGFuPSJtYWduaWZ5IiB2aWV3Qm94PSIzNTAgMTUwIDgwMCAxMjAwIiBoZWlnaHQ9IjEyMDAiIHByZXNlcnZlQXNwZWN0UmF0aW89InhNaWRZTWlkIG1lZXQiIHZlcnNpb249IjEuMCI+PGRlZnM+PGcvPjxjbGlwUGF0aCBpZD0iOWVhNDgyNmE3YyI+PHBhdGggZD0iTSAwIDAgTCA4MDAgMCBMIDgwMCA4MDAgTCAwIDgwMCBaIE0gMCAwICIgY2xpcC1ydWxlPSJub256ZXJvIi8+PC9jbGlwUGF0aD48Y2xpcFBhdGggaWQ9ImE4MzM5YTllZGQiPjxyZWN0IHg9IjAiIHdpZHRoPSI4MDAiIHk9IjAiIGhlaWdodD0iODAwIi8+PC9jbGlwUGF0aD48Y2xpcFBhdGggaWQ9IjlkNjU1ZWNlY2EiPjxwYXRoIGQ9Ik0gMSAwLjc2MTcxOSBMIDgwMSAwLjc2MTcxOSBMIDgwMSA4MDEgTCAxIDgwMSBaIE0gMSAwLjc2MTcxOSAiIGNsaXAtcnVsZT0ibm9uemVybyIvPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSJmNGYzOTZkN2U2Ij48cGF0aCBkPSJNIDEgNDAwLjk5NjA5NCBMIDQwMSAwLjk5NjA5NCBMIDgwMSA0MDAuOTk2MDk0IEwgNDAxIDgwMC45OTYwOTQgWiBNIDEgNDAwLjk5NjA5NCAiIGNsaXAtcnVsZT0ibm9uemVybyIvPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSJjOWEyZWNkYjI3Ij48cGF0aCBkPSJNIDAgMC43NjE3MTkgTCA4MDAgMC43NjE3MTkgTCA4MDAgODAxIEwgMCA4MDEgWiBNIDAgMC43NjE3MTkgIiBjbGlwLXJ1bGU9Im5vbnplcm8iLz48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0iNTcxYjhlOGNjNSI+PHBhdGggZD0iTSAwIDQwMC45OTYwOTQgTCA0MDAgMC45OTYwOTQgTCA4MDAgNDAwLjk5NjA5NCBMIDQwMCA4MDAuOTk2MDk0IFogTSAwIDQwMC45OTYwOTQgIiBjbGlwLXJ1bGU9Im5vbnplcm8iLz48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0iZDlkNjk0Y2Y2NyI+PHJlY3QgeD0iMCIgd2lkdGg9IjgwMCIgeT0iMCIgaGVpZ2h0PSI4MDEiLz48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0iZGFiOGI2MGYwZiI+PHJlY3QgeD0iMCIgd2lkdGg9IjYyMSIgeT0iMCIgaGVpZ2h0PSIyOTQiLz48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0iNmI5OGRkNGMxZSI+PHJlY3QgeD0iMCIgd2lkdGg9IjgwMiIgeT0iMCIgaGVpZ2h0PSIxMjAxIi8+PC9jbGlwUGF0aD48L2RlZnM+PGcgdHJhbnNmb3JtPSJtYXRyaXgoMSwgMCwgMCwgMSwgMzQ5LCAxNDkpIj48ZyBjbGlwLXBhdGg9InVybCgjNmI5OGRkNGMxZSkiPjxnIHRyYW5zZm9ybT0ibWF0cml4KDEsIDAsIDAsIDEsIDEsIDQwMSkiPjxnIGNsaXAtcGF0aD0idXJsKCNhODMzOWE5ZWRkKSI+PGcgY2xpcC1wYXRoPSJ1cmwoIzllYTQ4MjZhN2MpIj48cmVjdCB4PSItODk2IiB3aWR0aD0iMjU5MiIgZmlsbD0iI2ZmMzEzMSIgeT0iLTEwOTUuOTk5OTc2IiBoZWlnaHQ9IjI1OTEuOTk5ODg1IiBmaWxsLW9wYWNpdHk9IjEiLz48L2c+PC9nPjwvZz48ZyBjbGlwLXBhdGg9InVybCgjOWQ2NTVlY2VjYSkiPjxnIGNsaXAtcGF0aD0idXJsKCNmNGYzOTZkN2U2KSI+PGcgdHJhbnNmb3JtPSJtYXRyaXgoMSwgMCwgMCwgMSwgMSwgMC4wMDAwMDAwMDAwMDAxMTM2ODcpIj48ZyBjbGlwLXBhdGg9InVybCgjZDlkNjk0Y2Y2NykiPjxnIGNsaXAtcGF0aD0idXJsKCNjOWEyZWNkYjI3KSI+PGcgY2xpcC1wYXRoPSJ1cmwoIzU3MWI4ZThjYzUpIj48cGF0aCBmaWxsPSIjZmYzMTMxIiBkPSJNIDAgNDAwLjk5NjA5NCBMIDQwMCAwLjk5NjA5NCBMIDgwMCA0MDAuOTk2MDk0IEwgNDAwIDgwMC45OTYwOTQgWiBNIDAgNDAwLjk5NjA5NCAiIGZpbGwtb3BhY2l0eT0iMSIgZmlsbC1ydWxlPSJub256ZXJvIi8+PC9nPjwvZz48L2c+PC9nPjwvZz48L2c+PGcgdHJhbnNmb3JtPSJtYXRyaXgoMSwgMCwgMCwgMSwgNzEsIDc4OSkiPjxnIGNsaXAtcGF0aD0idXJsKCNkYWI4YjYwZjBmKSI+PGcgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIxIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjU4ODIyLCAxMDkuMTU4MDE5KSI+PGc+PHBhdGggZD0iTSA4NC4xMDkzNzUgLTE1LjI1IEwgMTQwLjUzMTI1IC05My42MDkzNzUgTCAxNjAuMzI4MTI1IC05My42MDkzNzUgTCA5NC44MTI1IDAgTCA3NC44NzUgMCBMIDguMDE1NjI1IC05My42MDkzNzUgTCAyNy44MTI1IC05My42MDkzNzUgWiBNIDg0LjEwOTM3NSAtMTUuMjUgIi8+PC9nPjwvZz48L2c+PGcgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIxIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNzAuMjAyMDAzLCAxMDkuMTU4MDE5KSI+PGc+PHBhdGggZD0iTSA4LjAxNTYyNSAwIEwgOC4wMTU2MjUgLTkzLjQ2ODc1IEwgMTM2LjI2NTYyNSAtOTMuNDY4NzUgTCAxMzYuMjY1NjI1IC03Ni4yMTg3NSBMIDI1LjI2NTYyNSAtNzYuMjE4NzUgTCAyNS4yNjU2MjUgLTYwLjMxMjUgTCAxMDkuMTA5Mzc1IC02MC4zMTI1IEwgMTA5LjEwOTM3NSAtNDMuMDYyNSBMIDI1LjI2NTYyNSAtNDMuMDYyNSBMIDI1LjI2NTYyNSAtMTcuMjUgTCAxMzYuMjY1NjI1IC0xNy4yNSBMIDEzNi4yNjU2MjUgMCBaIE0gOC4wMTU2MjUgMCAiLz48L2c+PC9nPjwvZz48ZyBmaWxsPSIjZmZmZmZmIiBmaWxsLW9wYWNpdHk9IjEiPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMxNS43NTcyODgsIDEwOS4xNTgwMTkpIj48Zz48cGF0aCBkPSJNIDEyMy40MjE4NzUgLTIxIEwgMTIzLjQyMTg3NSAtOTMuNjA5Mzc1IEwgMTQwLjY3MTg3NSAtOTMuNjA5Mzc1IEwgMTQwLjY3MTg3NSAwIEwgMTIyLjIxODc1IDAgTCAyNS4yNjU2MjUgLTc2Ljg5MDYyNSBMIDI1LjI2NTYyNSAwIEwgOC4wMTU2MjUgMCBMIDguMDE1NjI1IC05My42MDkzNzUgTCAzMS44MjgxMjUgLTkzLjYwOTM3NSBaIE0gMTIzLjQyMTg3NSAtMjEgIi8+PC9nPjwvZz48L2c+PGcgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIxIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0NjUuODU2OTU1LCAxMDkuMTU4MDE5KSI+PGc+PHBhdGggZD0iTSA4LjAxNTYyNSAtNzYuMzU5Mzc1IEwgOC4wMTU2MjUgLTkzLjYwOTM3NSBMIDE0My4wNzgxMjUgLTkzLjYwOTM3NSBMIDE0My4wNzgxMjUgLTc2LjM1OTM3NSBMIDg0LjI1IC03Ni4zNTkzNzUgTCA4NC4yNSAwIEwgNjcgMCBMIDY3IC03Ni4zNTkzNzUgWiBNIDguMDE1NjI1IC03Ni4zNTkzNzUgIi8+PC9nPjwvZz48L2c+PGcgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIxIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjU4ODIyLCAyMzQuODMxMzg0KSI+PGc+PHBhdGggZD0iTSA4LjAxNTYyNSAwIEwgOC4wMTU2MjUgLTkzLjQ2ODc1IEwgMTM2LjI2NTYyNSAtOTMuNDY4NzUgTCAxMzYuMjY1NjI1IC03Ni4yMTg3NSBMIDI1LjI2NTYyNSAtNzYuMjE4NzUgTCAyNS4yNjU2MjUgLTYwLjMxMjUgTCAxMDkuMTA5Mzc1IC02MC4zMTI1IEwgMTA5LjEwOTM3NSAtNDMuMDYyNSBMIDI1LjI2NTYyNSAtNDMuMDYyNSBMIDI1LjI2NTYyNSAtMTcuMjUgTCAxMzYuMjY1NjI1IC0xNy4yNSBMIDEzNi4yNjU2MjUgMCBaIE0gOC4wMTU2MjUgMCAiLz48L2c+PC9nPjwvZz48ZyBmaWxsPSIjZmZmZmZmIiBmaWxsLW9wYWNpdHk9IjEiPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE0Ni4xNDM1MDUsIDIzNC44MzEzODQpIj48Zz48cGF0aCBkPSJNIDEzNi4yNjU2MjUgLTY0LjMxMjUgQyAxMzYuMjY1NjI1IC01Ny4wOTM3NSAxMzQuNTY2NDA2IC01MS4zNDM3NSAxMzEuMTcxODc1IC00Ny4wNjI1IEMgMTI3Ljc4NTE1NiAtNDIuNzg5MDYyIDEyMy4xNDg0MzggLTM5LjYwMTU2MiAxMTcuMjY1NjI1IC0zNy41IEMgMTExLjM5MDYyNSAtMzUuNDA2MjUgMTA0LjYxNzE4OCAtMzMuOTU3MDMxIDk2Ljk1MzEyNSAtMzMuMTU2MjUgTCAxMzguOTM3NSAwIEwgMTEwLjk4NDM3NSAwIEwgNzAuMjAzMTI1IC0zMi4yMTg3NSBMIDI1LjI2NTYyNSAtMzIuMjE4NzUgTCAyNS4yNjU2MjUgMCBMIDguMDE1NjI1IDAgTCA4LjAxNTYyNSAtOTMuNjA5Mzc1IEwgNzQuMzQzNzUgLTkzLjYwOTM3NSBDIDc3LjY0NDUzMSAtOTMuNjA5Mzc1IDgxLjQ1NzAzMSAtOTMuNTM5MDYyIDg1Ljc4MTI1IC05My40MDYyNSBDIDkwLjEwMTU2MiAtOTMuMjY5NTMxIDk0LjU4MjAzMSAtOTIuOTU3MDMxIDk5LjIxODc1IC05Mi40Njg3NSBDIDEwMy44NTE1NjIgLTkxLjk3NjU2MiAxMDguMzc1IC05MS4xMjg5MDYgMTEyLjc4MTI1IC04OS45MjE4NzUgQyAxMTcuMTk1MzEyIC04OC43MjI2NTYgMTIxLjE2NDA2MiAtODcuMDUwNzgxIDEyNC42ODc1IC04NC45MDYyNSBDIDEyOC4yMDcwMzEgLTgyLjc2OTUzMSAxMzEuMDE1NjI1IC04MC4wMzEyNSAxMzMuMTA5Mzc1IC03Ni42ODc1IEMgMTM1LjIxMDkzOCAtNzMuMzQzNzUgMTM2LjI2NTYyNSAtNjkuMjE4NzUgMTM2LjI2NTYyNSAtNjQuMzEyNSBaIE0gNjguNzM0Mzc1IC00OS40Njg3NSBDIDc4LjI3MzQzOCAtNDkuNDY4NzUgODYuMDA3ODEyIC00OS43NTc4MTIgOTEuOTM3NSAtNTAuMzQzNzUgQyA5Ny44NjMyODEgLTUwLjkyNTc4MSAxMDIuNDUzMTI1IC01MS43MDcwMzEgMTA1LjcwMzEyNSAtNTIuNjg3NSBDIDEwOC45NTMxMjUgLTUzLjY2NDA2MiAxMTEuMjIyNjU2IC01NC44MDA3ODEgMTEyLjUxNTYyNSAtNTYuMDkzNzUgQyAxMTMuODE2NDA2IC01Ny4zODI4MTIgMTE0LjU3ODEyNSAtNTguNzQyMTg4IDExNC43OTY4NzUgLTYwLjE3MTg3NSBDIDExNS4wMTU2MjUgLTYxLjU5NzY1NiAxMTUuMTI1IC02Mi45NzY1NjIgMTE1LjEyNSAtNjQuMzEyNSBDIDExNS4xMjUgLTY2LjcxODc1IDExNC4wNzgxMjUgLTY4LjY3NTc4MSAxMTEuOTg0Mzc1IC03MC4xODc1IEMgMTA5Ljg5MDYyNSAtNzEuNzA3MDMxIDEwNy4xNDg0MzggLTcyLjg5MDYyNSAxMDMuNzY1NjI1IC03My43MzQzNzUgQyAxMDAuMzc4OTA2IC03NC41ODU5MzggOTYuNzY5NTMxIC03NS4xOTE0MDYgOTIuOTM3NSAtNzUuNTQ2ODc1IEMgODkuMTAxNTYyIC03NS45MTAxNTYgODUuNDI1NzgxIC03Ni4xMzI4MTIgODEuOTA2MjUgLTc2LjIxODc1IEMgNzguMzgyODEyIC03Ni4zMTI1IDc1LjQyMTg3NSAtNzYuMzU5Mzc1IDczLjAxNTYyNSAtNzYuMzU5Mzc1IEwgMjUuMjY1NjI1IC03Ni4zNTkzNzUgTCAyNS4yNjU2MjUgLTQ5LjQ2ODc1IFogTSA2OC43MzQzNzUgLTQ5LjQ2ODc1ICIvPjwvZz48L2c+PC9nPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjk0LjM3MTk1NCwgMjM0LjgzMTM4NCkiPjxnPjxwYXRoIGQ9Ik0gODEuNzAzMTI1IC05My42MDkzNzUgQyA5Mi4wNDY4NzUgLTkzLjYwOTM3NSAxMDEuNjcxODc1IC05Mi4zOTg0MzggMTEwLjU3ODEyNSAtODkuOTg0Mzc1IEMgMTE5LjQ5MjE4OCAtODcuNTc4MTI1IDEyNy4zMTY0MDYgLTg0LjI1MzkwNiAxMzQuMDQ2ODc1IC04MC4wMTU2MjUgQyAxNDAuNzg1MTU2IC03NS43ODUxNTYgMTQ2LjAyMzQzOCAtNzAuODQzNzUgMTQ5Ljc2NTYyNSAtNjUuMTg3NSBDIDE1My41MDM5MDYgLTU5LjUzMTI1IDE1NS4zNzUgLTUzLjM5ODQzOCAxNTUuMzc1IC00Ni43OTY4NzUgQyAxNTUuMzc1IC00MC4yMDMxMjUgMTUzLjUwMzkwNiAtMzQuMDcwMzEyIDE0OS43NjU2MjUgLTI4LjQwNjI1IEMgMTQ2LjAyMzQzOCAtMjIuNzUgMTQwLjc4NTE1NiAtMTcuODAwNzgxIDEzNC4wNDY4NzUgLTEzLjU2MjUgQyAxMjcuMzE2NDA2IC05LjMzMjAzMSAxMTkuNDkyMTg4IC02LjAxNTYyNSAxMTAuNTc4MTI1IC0zLjYwOTM3NSBDIDEwMS42NzE4NzUgLTEuMjAzMTI1IDkyLjA0Njg3NSAwIDgxLjcwMzEyNSAwIEMgNzEuMzU5Mzc1IDAgNjEuNzI2NTYyIC0xLjIwMzEyNSA1Mi44MTI1IC0zLjYwOTM3NSBDIDQzLjkwNjI1IC02LjAxNTYyNSAzNi4wODIwMzEgLTkuMzMyMDMxIDI5LjM0Mzc1IC0xMy41NjI1IEMgMjIuNjEzMjgxIC0xNy44MDA3ODEgMTcuMzc1IC0yMi43NSAxMy42MjUgLTI4LjQwNjI1IEMgOS44ODI4MTIgLTM0LjA3MDMxMiA4LjAxNTYyNSAtNDAuMjAzMTI1IDguMDE1NjI1IC00Ni43OTY4NzUgQyA4LjAxNTYyNSAtNTMuMzk4NDM4IDkuODgyODEyIC01OS41MzEyNSAxMy42MjUgLTY1LjE4NzUgQyAxNy4zNzUgLTcwLjg0Mzc1IDIyLjYxMzI4MSAtNzUuNzg1MTU2IDI5LjM0Mzc1IC04MC4wMTU2MjUgQyAzNi4wODIwMzEgLTg0LjI1MzkwNiA0My45MDYyNSAtODcuNTc4MTI1IDUyLjgxMjUgLTg5Ljk4NDM3NSBDIDYxLjcyNjU2MiAtOTIuMzk4NDM4IDcxLjM1OTM3NSAtOTMuNjA5Mzc1IDgxLjcwMzEyNSAtOTMuNjA5Mzc1IFogTSA4MS43MDMxMjUgLTE2LjA0Njg3NSBDIDg4LjM5MDYyNSAtMTYuMDQ2ODc1IDk1LjA1MDc4MSAtMTYuODIwMzEyIDEwMS42ODc1IC0xOC4zNzUgQyAxMDguMzMyMDMxIC0xOS45Mzc1IDExNC40MTQwNjIgLTIyLjEyNSAxMTkuOTM3NSAtMjQuOTM3NSBDIDEyNS40Njg3NSAtMjcuNzUgMTI5Ljg3ODkwNiAtMzEuMDAzOTA2IDEzMy4xNzE4NzUgLTM0LjcwMzEyNSBDIDEzNi40NzI2NTYgLTM4LjM5ODQzOCAxMzguMTI1IC00Mi40Mjk2ODggMTM4LjEyNSAtNDYuNzk2ODc1IEMgMTM4LjEyNSAtNTEuMTcxODc1IDEzNi40NzI2NTYgLTU1LjIwNzAzMSAxMzMuMTcxODc1IC01OC45MDYyNSBDIDEyOS44Nzg5MDYgLTYyLjYwMTU2MiAxMjUuNDY4NzUgLTY1Ljg1MTU2MiAxMTkuOTM3NSAtNjguNjU2MjUgQyAxMTQuNDE0MDYyIC03MS40Njg3NSAxMDguMzMyMDMxIC03My42NTYyNSAxMDEuNjg3NSAtNzUuMjE4NzUgQyA5NS4wNTA3ODEgLTc2Ljc4MTI1IDg4LjM5MDYyNSAtNzcuNTYyNSA4MS43MDMxMjUgLTc3LjU2MjUgQyA3NS4wMTU2MjUgLTc3LjU2MjUgNjguMzQ3NjU2IC03Ni43ODEyNSA2MS43MDMxMjUgLTc1LjIxODc1IEMgNTUuMDY2NDA2IC03My42NTYyNSA0OC45ODQzNzUgLTcxLjQ2ODc1IDQzLjQ1MzEyNSAtNjguNjU2MjUgQyAzNy45Mjk2ODggLTY1Ljg1MTU2MiAzMy41MTk1MzEgLTYyLjYwMTU2MiAzMC4yMTg3NSAtNTguOTA2MjUgQyAyNi45MTQwNjIgLTU1LjIwNzAzMSAyNS4yNjU2MjUgLTUxLjE3MTg3NSAyNS4yNjU2MjUgLTQ2Ljc5Njg3NSBDIDI1LjI2NTYyNSAtNDIuNDI5Njg4IDI2LjkxNDA2MiAtMzguMzk4NDM4IDMwLjIxODc1IC0zNC43MDMxMjUgQyAzMy41MTk1MzEgLTMxLjAwMzkwNiAzNy45Mjk2ODggLTI3Ljc1IDQzLjQ1MzEyNSAtMjQuOTM3NSBDIDQ4Ljk4NDM3NSAtMjIuMTI1IDU1LjA2NjQwNiAtMTkuOTM3NSA2MS43MDMxMjUgLTE4LjM3NSBDIDY4LjM0NzY1NiAtMTYuODIwMzEyIDc1LjAxNTYyNSAtMTYuMDQ2ODc1IDgxLjcwMzEyNSAtMTYuMDQ2ODc1IFogTSA4MS43MDMxMjUgLTE2LjA0Njg3NSAiLz48L2c+PC9nPjwvZz48ZyBmaWxsPSIjZmZmZmZmIiBmaWxsLW9wYWNpdHk9IjEiPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQ1OS4wNDAzMTUsIDIzNC44MzEzODQpIj48Zz48cGF0aCBkPSJNIDI1LjgxMjUgMCBMIDguMDE1NjI1IDAgTCA4LjAxNTYyNSAtMTcuNzgxMjUgTCAyNS44MTI1IC0xNy43ODEyNSBaIE0gMjUuODEyNSAwICIvPjwvZz48L2c+PC9nPjwvZz48L2c+PC9nPjwvZz48L3N2Zz4=" alt="VENTERO ESTUDIO" style="height:44px;width:auto;display:block;margin-bottom:6px" /><span>VENTRO BY ESTUDIO VENTERO</span></div>
   <p class="lg-sub">Diseño · Despiece · Producción</p>
   <form id="f-login">
     <div><label>Correo</label><input type="email" id="l-email" required></div>
@@ -3128,7 +3142,7 @@ body:is([data-rol="asesor"], [data-rol="produccion"], [data-rol="lectura"]) :is(
     });
     // ---------- 3.4) TIRADORES: dos taladros pasantes en el frente, separados el entre-ejes ----------
     M.recorrer(mod.raiz, (n, padre) => {
-      if (n.tipo !== "HERRAJE" || n.categoria !== "TIRADORES" || n.grupo === "INSUMOS" || !padre) return;
+      if (n.tipo !== "herraje" || n.categoria !== "Tiradores" || n.grupo === "INSUMOS" || !padre) return;
       const r = ev[n.id]; if (!r || !r.ok || !(r.cant > 0)) return;
       const H = ev[padre.id]; if (!H || !H.ok) return;
       const hx0 = H.ax, hx1 = H.ax + H.l, hy0 = H.ay, hy1 = H.ay + H.h;
@@ -3299,7 +3313,7 @@ body:is([data-rol="asesor"], [data-rol="produccion"], [data-rol="lectura"]) :is(
   "use strict";
   const UNIDADES = { mm: 1, cm: 10, m: 1000, pulg: 25.4 };
   const TIPOS = {
-    bisagra: { t: "BISAGRA", x: "hacia el canto de la puerta donde van las bisagras", o: "centro de la cazoleta, sobre la cara interior de la puerta" },
+    bisagra: { t: "Bisagra", x: "hacia el canto de la puerta donde van las bisagras", o: "centro de la cazoleta, sobre la cara interior de la puerta" },
     plato: { t: "Plato de bisagra", x: "hacia el frente del mueble", o: "centro del plato, sobre la cara interior del costado" },
     corredera: { t: "Corredera", x: "hacia el fondo del mueble (a lo largo de la corredera)", o: "extremo delantero de la corredera, a la altura de su eje, sobre la cara interior del costado" },
     tornillo: { t: "Tornillo", x: "cualquiera", o: "punto donde entra el tornillo (la cabeza queda hacia +Z)" },
@@ -3307,7 +3321,7 @@ body:is([data-rol="asesor"], [data-rol="produccion"], [data-rol="lectura"]) :is(
     otro: { t: "Otro herraje", x: "cualquiera", o: "punto de instalación sobre la cara de la pieza (se guarda en la biblioteca; no se coloca solo en la escena)" }
   };
   // insumos (tornillería, escuadras, tarugos, minifix…): cada tipo de insumo tiene su propia biblioteca de modelos
-  const INS_USOS = ["TORNILLOS", "ESCUADRAS", "TARUGOS", "MINIFIX", "SOPORTES", "TAPATORNILLOS"];
+  const INS_USOS = ["Tornillos", "Escuadras", "Tarugos", "Minifix", "Pernos minifix", "Tapatornillos"];
   INS_USOS.forEach(u => { TIPOS["ins:" + u] = { t: "Insumo · " + u, x: "cualquiera", o: "punto de aplicación del insumo sobre la cara de la pieza (cabeza o centro del insumo)", ins: true }; });
   const MAXTRI = 250000;
 
@@ -3408,8 +3422,8 @@ body:is([data-rol="asesor"], [data-rol="produccion"], [data-rol="lectura"]) :is(
     else if (ext === "stl") r = parseSTL(buf);
     else if (ext === "dxf") r = parseDXF(new TextDecoder().decode(buf));
     else if (ext === "stp" || ext === "step") r = await parseSTEP(buf);
-    else throw new Error("Formato no admitido (." + ext + "). USA STEP, DXF, OBJ o STL.");
-    if (!r.n) throw new Error(r.solidos ? "El DXF trae sólidos ACIS (3DSOLID) que no se pueden leer. En AutoCAD conviértelo a malla y guarda de nuevo como DXF, o exporta STEP / STL." : r.lineas ? "El DXF solo trae líneas, sin caras. Guarda el herraje como sólido/malla 3D, o exporta STEP / STL." : "No se encontró geometría 3D en el archivo.");
+    else throw new Error("Formato no admitido (." + ext + "). Usa STEP, DXF, OBJ o STL.");
+    if (!r.n) throw new Error(r.solidos ? "El DXF trae sólidos ACIS (3DSOLID) que no se pueden leer. En AutoCAD conviértelo a malla (CONVTOMESH) y guarda de nuevo como DXF, o exporta STEP / STL." : r.lineas ? "El DXF solo trae líneas, sin caras. Guarda el herraje como sólido/malla 3D, o exporta STEP / STL." : "No se encontró geometría 3D en el archivo.");
     if (r.n > MAXTRI) throw new Error("El modelo es muy pesado (" + r.n + " triángulos). Pide al fabricante una versión simplificada.");
     return r;
   }
