@@ -9,7 +9,7 @@
 // Estados del registro: pendiente → firmada | cambios | revocada (o vencida por fecha).
 
 // Mientras el proyecto esté en uno de estos estados, la escena no se puede guardar, borrar ni limpiar.
-export const ESTADOS_BLOQUEAN_ESCENA = ["por_aprobar", "aprobado", "produccion", "instalacion", "entregado", "cancelado"];
+export const ESTADOS_BLOQUEAN_ESCENA = ["por_aprobar", "aprobado", "compras", "produccion", "alistamiento", "transporte", "instalacion", "entregado", "postventa", "cierre", "cancelado"];
 // Desde estos estados se puede enviar el paquete a aprobación.
 const ESTADOS_PARA_ENVIAR = ["cotizado", "por_aprobar"];
 
