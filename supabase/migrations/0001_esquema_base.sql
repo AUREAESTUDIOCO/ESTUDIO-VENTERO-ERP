@@ -100,6 +100,7 @@ create table partidas (
   costo_herrajes numeric not null default 0,
   costo_mano_obra numeric not null default 0,
   costo_otros numeric not null default 0,
+  -- Estos costos son totales de la partida; valor_directo solo multiplica valor_unitario + recargo_unitario por cantidad.
   -- Si es falso, el valor se suma tal cual (sin aplicar AIU), útil si el precio ya lo incluye
   aplica_aiu boolean not null default true,
   valor_directo numeric generated always as (
@@ -151,12 +152,7 @@ alter table materiales enable row level security;
 alter table cotizaciones enable row level security;
 alter table partidas enable row level security;
 
-create policy "acceso_autenticados" on clientes for all to authenticated using (true) with check (true);
-create policy "acceso_autenticados" on proyectos for all to authenticated using (true) with check (true);
-create policy "acceso_autenticados" on modulos_base for all to authenticated using (true) with check (true);
-create policy "acceso_autenticados" on herrajes for all to authenticated using (true) with check (true);
-create policy "acceso_autenticados" on materiales for all to authenticated using (true) with check (true);
-create policy "acceso_autenticados" on cotizaciones for all to authenticated using (true) with check (true);
-create policy "acceso_autenticados" on partidas for all to authenticated using (true) with check (true);
+-- Las políticas multiempresa se crean en 0006_endurecimiento_multiempresa.sql.
+-- No instalar políticas temporales abiertas entre empresas.
 
 alter view cotizacion_totales set (security_invoker = true);

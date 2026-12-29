@@ -4,7 +4,6 @@
 //  · Cada escena y cada ficha tiene su propia llave en KV (se acabó el arreglo único que
 //    se leía y reescribía: con muchos usuarios guardando a la vez se perdían escenas).
 //  · Cada ruta exige empresa activa y rol (aurea_mi_empresa) y respeta "solo propios".
-//  · Ruta de migración única (/admin/migrar-kv) para mover lo que ya existe.
 import { Hono } from "npm:hono";
 import { cors } from "npm:hono/cors";
 import { logger } from "npm:hono/logger";
@@ -109,23 +108,20 @@ async function limpiarProyecto(empresaId: string, projectId: string) {
   return { archivos, fichas };
 }
 
-async function limpiarEscena(empresaId: string, projectId: string, sceneId: string) {
-  const key = prodSceneKey(empresaId, projectId, sceneId);
-  const scene = await kv.get(key);
-  if (!scene) return;
-  const paths = Array.isArray(scene.paths) ? scene.paths : [], tokens = Array.isArray(scene.tokens) ? scene.tokens : [];
+async function limpiarLoteProduccion(lote: any) {
+  const paths = Array.isArray(lote?.paths) ? lote.paths : [];
+  const tokens = Array.isArray(lote?.tokens) ? lote.tokens : [];
   if (paths.length) {
     const { error } = await admin().storage.from(BUCKET).remove(paths);
     if (error) throw error;
   }
   if (tokens.length) await kv.mdel(tokens.map((t: string) => `production-piece:${t}`));
-  await kv.del(key);
 }
 
 app.use('*', logger(console.log));
 app.use("/*", cors({
-  origin: "*",
-  allowHeaders: ["Content-Type", "Authorization", "x-migracion-secret"],
+  origin: "https://aureaestudioco.github.io",
+  allowHeaders: ["Content-Type", "Authorization"],
   allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   exposeHeaders: ["Content-Length"],
   maxAge: 600,
@@ -236,11 +232,25 @@ app.delete(`${prefix}/scenes/:id`, async (c) => {
     }
     const bloqueo = ref?.projectId ? await estadoBloqueanteEscena(x.auth, String(ref.projectId)) : null;
     if (bloqueo) return c.json({ error: msgBloqueo(bloqueo), code: "proyecto_bloqueado", estado: bloqueo }, 409);
-    if (ref?.path) {
-      const { error } = await admin().storage.from(SCENE_BUCKET).remove([ref.path]);
+    let lockTaken = false;
+    if (ref?.projectId) {
+      const { data: lock, error } = await x.auth.client.rpc("aurea_tomar_bloqueo", { p_escena: id, p_segundos: 90 });
       if (error) throw error;
+      if (!lock?.ok) return c.json({ error: "La escena la está usando " + (lock?.por || "otra persona") + ".", code: "bloqueada", por: lock?.por }, 423);
+      lockTaken = true;
     }
-    await kv.del(sceneKey(x.empresaId, id));
+    try {
+      if (ref?.path) {
+        const { error } = await admin().storage.from(SCENE_BUCKET).remove([ref.path]);
+        if (error) throw error;
+      }
+      await kv.del(sceneKey(x.empresaId, id));
+    } finally {
+      if (lockTaken) {
+        const { error } = await x.auth.client.rpc("aurea_soltar_bloqueo", { p_escena: id });
+        if (error) throw error;
+      }
+    }
     return c.json({ deleted: Boolean(ref) });
   } catch (error) {
     console.error("scenes/delete", error);
@@ -258,12 +268,28 @@ app.post(`${prefix}/scenes/cleanup-project`, async (c) => {
     const bloqueo = await estadoBloqueanteEscena(x.auth, String(projectId));
     if (bloqueo) return c.json({ error: msgBloqueo(bloqueo), code: "proyecto_bloqueado", estado: bloqueo }, 409);
     const selected = (await escenasEmpresa(x.empresaId)).filter((s: any) => String(s.projectId) === String(projectId));
-    const paths = selected.map((s: any) => s.path).filter(Boolean);
-    if (paths.length) {
-      const { error } = await admin().storage.from(SCENE_BUCKET).remove(paths);
-      if (error) throw error;
+    const locks: string[] = [];
+    try {
+      for (const scene of selected) {
+        const { data: lock, error } = await x.auth.client.rpc("aurea_tomar_bloqueo", { p_escena: String(scene.id), p_segundos: 90 });
+        if (error) throw error;
+        if (!lock?.ok) {
+          return c.json({ error: "La escena la está usando " + (lock?.por || "otra persona") + ".", code: "bloqueada", por: lock?.por }, 423);
+        }
+        locks.push(String(scene.id));
+      }
+      const paths = selected.map((s: any) => s.path).filter(Boolean);
+      if (paths.length) {
+        const { error } = await admin().storage.from(SCENE_BUCKET).remove(paths);
+        if (error) throw error;
+      }
+      if (selected.length) await kv.mdel(selected.map((s: any) => sceneKey(x.empresaId, s.id)));
+    } finally {
+      for (const lockedId of locks) {
+        const { error } = await x.auth.client.rpc("aurea_soltar_bloqueo", { p_escena: lockedId });
+        if (error) throw error;
+      }
     }
-    if (selected.length) await kv.mdel(selected.map((s: any) => sceneKey(x.empresaId, s.id)));
     return c.json({ deleted: selected.length });
   } catch (error) {
     console.error("scenes/cleanup-project", error);
@@ -277,6 +303,9 @@ app.post(`${prefix}/scenes/:id/lock`, async (c) => {
     const x = await ctx(c, ESCRIBE); if (x.res) return x.res;
     const id = c.req.param("id");
     if (!ID_OK.test(id)) return c.json({ error: "Escena no válida" }, 400);
+    const ref = await kv.get(sceneKey(x.empresaId, id));
+    if (!ref?.projectId) return c.json({ error: "No encontré esa escena en tu empresa" }, 404);
+    if (!(await verificarProyecto(x.auth, String(ref.projectId)))) return c.json({ error: "No tienes acceso a este proyecto" }, 403);
     const { data: lk, error } = await x.auth.client.rpc("aurea_tomar_bloqueo", { p_escena: id, p_segundos: 90 });
     if (error) throw error;
     if (!lk?.ok) return c.json({ error: "La escena la está usando " + (lk?.por || "otra persona") + ".", code: "bloqueada", por: lk?.por, desde: lk?.desde }, 423);
@@ -292,6 +321,9 @@ app.post(`${prefix}/scenes/:id/unlock`, async (c) => {
     const x = await ctx(c, ESCRIBE); if (x.res) return x.res;
     const id = c.req.param("id");
     if (!ID_OK.test(id)) return c.json({ error: "Escena no válida" }, 400);
+    const ref = await kv.get(sceneKey(x.empresaId, id));
+    if (!ref?.projectId) return c.json({ error: "No encontré esa escena en tu empresa" }, 404);
+    if (!(await verificarProyecto(x.auth, String(ref.projectId)))) return c.json({ error: "No tienes acceso a este proyecto" }, 403);
     const { error } = await x.auth.client.rpc("aurea_soltar_bloqueo", { p_escena: id });
     if (error) throw error;
     return c.json({ ok: true });
@@ -308,29 +340,44 @@ app.post(`${prefix}/production/sync`, async (c) => {
     const { auth, empresaId } = x;
     const body = await c.req.json();
     const projectId = String(body.projectId || "");
-    const sceneId = String(body.sceneId || "escena").replace(/[^a-zA-Z0-9_-]/g, "_");
+    const sceneId = String(body.sceneId || "");
     const pieces = Array.isArray(body.pieces) ? body.pieces : [];
-    if (!projectId || !pieces.length || pieces.length > 5000) return c.json({ error: "Datos de producción incompletos" }, 400);
+    if (!projectId || !ID_OK.test(sceneId) || !pieces.length || pieces.length > 5000) return c.json({ error: "Datos de producción incompletos o sceneId no válido" }, 400);
 
     const { data: project, error: projectError } = await auth.client
       .from("proyectos").select("id,estado").eq("id", projectId).maybeSingle();
     if (projectError || !project) return c.json({ error: "No tienes acceso a este proyecto" }, 403);
-    if (project.estado === "entregado") return c.json({ error: "El proyecto ya fue entregado; no se pueden publicar nuevos mecanizados" }, 409);
+    if (["entregado", "cancelado"].includes(project.estado)) return c.json({ error: "El proyecto está cerrado; no se pueden publicar nuevos mecanizados" }, 409);
 
     await asegurarBucket();
-    await limpiarEscena(empresaId, projectId, sceneId);
+    const key = prodSceneKey(empresaId, projectId, sceneId);
+    const anterior = await kv.get(key);
+    const batchId = crypto.randomUUID().replace(/-/g, "");
     const storage = admin().storage.from(BUCKET), paths: string[] = [], tokens: string[] = [], result: any[] = [];
-    for (const piece of pieces) {
-      const token = crypto.randomUUID().replace(/-/g, "");
-      const safeNum = String(piece.num || token).replace(/[^a-zA-Z0-9_-]/g, "_");
-      const path = `${empresaId}/${projectId}/${sceneId}/${safeNum}_${token}.json`;
-      const payload = Object.assign({}, piece, { token, projectId, sceneId, empresaId, publishedAt: new Date().toISOString() });
-      const { error } = await storage.upload(path, JSON.stringify(payload), { contentType: "application/json", upsert: false });
-      if (error) throw error;
-      await kv.set(`production-piece:${token}`, { path, empresaId, projectId });
-      paths.push(path); tokens.push(token); result.push({ num: piece.num, token });
+    try {
+      for (const piece of pieces) {
+        const token = crypto.randomUUID().replace(/-/g, "");
+        const safeNum = String(piece.num || token).replace(/[^a-zA-Z0-9_-]/g, "_");
+        const path = `${empresaId}/${projectId}/${sceneId}/${batchId}/${safeNum}_${token}.json`;
+        const payload = Object.assign({}, piece, { token, projectId, sceneId, empresaId, publishedAt: new Date().toISOString() });
+        const { error } = await storage.upload(path, JSON.stringify(payload), { contentType: "application/json", upsert: false });
+        if (error) throw error;
+        paths.push(path);
+        tokens.push(token);
+        await kv.set(`production-piece:${token}`, { path, empresaId, projectId });
+        result.push({ num: piece.num, token });
+      }
+      await kv.set(key, { batchId, paths, tokens, empresaId, projectId, sceneId, publicadaPor: auth.user.email || auth.user.id });
+    } catch (error) {
+      try {
+        const current = await kv.get(key);
+        if (current?.batchId !== batchId) await limpiarLoteProduccion({ paths, tokens });
+      } catch (cleanupError) {
+        console.error("production/sync rollback lote", cleanupError);
+      }
+      throw error;
     }
-    await kv.set(prodSceneKey(empresaId, projectId, sceneId), { paths, tokens, empresaId, projectId, sceneId, publicadaPor: auth.user.email || auth.user.id });
+    if (anterior) await limpiarLoteProduccion(anterior);
     return c.json({ pieces: result });
   } catch (error) {
     console.error("production/sync", error);
@@ -359,46 +406,17 @@ app.post(`${prefix}/production/cleanup`, async (c) => {
     const x = await ctx(c, ESCRIBE); if (x.res) return x.res;
     const { projectId } = await c.req.json();
     if (!projectId || !(await verificarProyecto(x.auth, String(projectId)))) return c.json({ error: "No tienes acceso a este proyecto" }, 403);
+    const { data: project, error } = await x.auth.client.from("proyectos").select("id,estado")
+      .eq("id", String(projectId)).maybeSingle();
+    if (error) throw error;
+    if (!project) return c.json({ error: "No tienes acceso a este proyecto" }, 403);
+    if (!["entregado", "cancelado"].includes(project.estado) && x.rol !== "admin") {
+      return c.json({ error: "Solo se permite limpiar mecanizados en proyectos entregados o cancelados. Un administrador puede autorizar una excepción.", code: "proyecto_activo" }, 409);
+    }
     return c.json(await limpiarProyecto(x.empresaId, String(projectId)));
   } catch (error) {
     console.error("production/cleanup", error);
     return c.json({ error: error instanceof Error ? error.message : "No se pudieron eliminar los mecanizados" }, 500);
-  }
-});
-
-// ================= MIGRACIÓN ÚNICA (de "por usuario" a "por empresa") =================
-// 1) Crea el secreto:  supabase secrets set MIGRACION_SECRET=una-clave-larga
-// 2) curl -X POST <URL>/make-server-e26c21fb/admin/migrar-kv -H "x-migracion-secret: una-clave-larga"
-// 3) Verifica y BORRA esta ruta y el secreto. No borra nada viejo: solo copia a las llaves nuevas.
-app.post(`${prefix}/admin/migrar-kv`, async (c) => {
-  try {
-    const secret = Deno.env.get("MIGRACION_SECRET");
-    if (!secret || c.req.header("x-migracion-secret") !== secret) return c.json({ error: "No autorizado" }, 401);
-    const { data: miembros, error } = await admin().from("miembros").select("user_id,empresa_id");
-    if (error) throw error;
-    const emp = new Map<string, string>((miembros || []).map((m: any) => [String(m.user_id), String(m.empresa_id)]));
-    let escenas = 0, produccion = 0; const huerfanas: string[] = [];
-    for (const [userId, empresaId] of emp) {
-      const viejas = await kv.get(`scenes-user:${userId}`);
-      for (const sc of Array.isArray(viejas) ? viejas : []) {
-        if (!sc?.id) continue;
-        await kv.set(sceneKey(empresaId, sc.id), { ...sc, empresaId, creadaPor: sc.creadaPor || userId });   // conserva sc.path
-        escenas++;
-      }
-    }
-    for (const v of (await kv.getByPrefix("production-scene:")) || []) {
-      if (v.empresaId || !v.userId) continue;                         // ya migrada
-      const empresaId = emp.get(String(v.userId));
-      if (!empresaId || !v.projectId || !v.sceneId) { huerfanas.push(`${v.userId}:${v.projectId}:${v.sceneId}`); continue; }
-      await kv.set(prodSceneKey(empresaId, v.projectId, v.sceneId), { ...v, empresaId });
-      await kv.del(`production-scene:${v.userId}:${v.projectId}:${v.sceneId}`);
-      await kv.del(`production-project:${v.userId}:${v.projectId}`);   // índice viejo, ya no se usa
-      produccion++;
-    }
-    return c.json({ escenas, produccion, huerfanas });
-  } catch (error) {
-    console.error("admin/migrar-kv", error);
-    return c.json({ error: error instanceof Error ? error.message : "Falló la migración" }, 500);
   }
 });
 
