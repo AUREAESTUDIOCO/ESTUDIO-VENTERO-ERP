@@ -10,6 +10,10 @@ begin
     select conname from pg_constraint
     where conrelid = 'public.proyectos'::regclass
       and contype = 'c'
+      and conkey = array[
+        (select attnum from pg_attribute
+         where attrelid = 'public.proyectos'::regclass and attname = 'estado' and not attisdropped)
+      ]::smallint[]
       and pg_get_constraintdef(oid) ilike '%cotizado%'   -- solo la que enumera los estados
   loop
     execute format('alter table public.proyectos drop constraint %I', c.conname);

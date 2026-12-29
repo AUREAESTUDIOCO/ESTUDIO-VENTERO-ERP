@@ -9,7 +9,30 @@ alter table empresas add column if not exists marca_agua text not null default '
 -- 2) VENTERO ESTUDIO (empresa de prueba y principal): sin marca de agua
 update empresas set es_principal = true where id = '62d5ceba-08e4-4add-8074-b7ec6792eb84';
 
--- 3) Solo el administrador de la empresa puede cambiar su nombre, logo y marca
+-- Los administradores de empresas cliente no pueden modificar la identidad ni la marca global.
+create or replace function public.aurea_proteger_empresa_marca()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  if coalesce(auth.role(), '') <> 'service_role'
+     and current_user not in ('postgres', 'supabase_admin')
+     and (new.id is distinct from old.id
+       or new.es_principal is distinct from old.es_principal
+       or new.marca_agua is distinct from old.marca_agua) then
+    raise exception 'La identidad y la marca de agua solo se pueden cambiar desde el servidor.';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists empresas_proteger_marca on public.empresas;
+create trigger empresas_proteger_marca
+before update on public.empresas
+for each row execute function public.aurea_proteger_empresa_marca();
+
+-- 3) Solo el administrador de la empresa puede cambiar su nombre y logo.
 drop policy if exists emp_admin_upd on empresas;
 create policy emp_admin_upd on empresas for update to authenticated
   using (id = (select aurea_empresa_actual()) and aurea_puede('{admin}'::text[]))

@@ -7,8 +7,6 @@ declare
   emp uuid;
   n int;
   t text;
-  rol_op text[] := array['admin','asesor','disenador','produccion'];
-  rol_adm text[] := array['admin'];
 begin
   -- Empresa a la que se asignan los registros existentes (cuenta juanpaventeroibass).
   -- Para cambiarla, reemplaza este ID por el de la otra empresa.
@@ -27,6 +25,7 @@ begin
     execute format('alter table %I add column if not exists empresa_id uuid references empresas(id) default aurea_empresa_actual()', t);
     execute format('update %I set empresa_id = %L where empresa_id is null', t, emp);
     execute format('alter table %I alter column empresa_id set not null', t);
+    execute format('alter table %I enable row level security', t);
     execute format('create index if not exists %I on %I (empresa_id)', 'idx_' || t || '_empresa', t);
   end loop;
 end $$;
@@ -48,6 +47,10 @@ declare t text;
 begin
   foreach t in array array['almacen_minimos','almacen_movimientos','solicitud_lineas',
                            'solicitudes_material','proyecto_horas','proyecto_gastos'] loop
+    execute format('drop policy if exists emp_sel on %I', t);
+    execute format('drop policy if exists emp_ins on %I', t);
+    execute format('drop policy if exists emp_upd on %I', t);
+    execute format('drop policy if exists emp_del on %I', t);
     execute format('create policy emp_sel on %I for select to authenticated using (empresa_id = (select aurea_empresa_actual()))', t);
     execute format('create policy emp_ins on %I for insert to authenticated with check (empresa_id = (select aurea_empresa_actual()) and aurea_puede(%L::text[]))', t, '{admin,asesor,disenador,produccion}');
     execute format('create policy emp_upd on %I for update to authenticated using (empresa_id = (select aurea_empresa_actual()) and aurea_puede(%L::text[])) with check (empresa_id = (select aurea_empresa_actual()) and aurea_puede(%L::text[]))', t, '{admin,asesor,disenador,produccion}', '{admin,asesor,disenador,produccion}');
@@ -60,7 +63,11 @@ do $$
 declare t text;
 begin
   foreach t in array array['ordenes_compra','orden_compra_lineas','proyecto_presupuestos'] loop
-    execute format('create policy emp_sel on %I for select to authenticated using (empresa_id = (select aurea_empresa_actual()))', t);
+    execute format('drop policy if exists emp_sel on %I', t);
+    execute format('drop policy if exists emp_ins on %I', t);
+    execute format('drop policy if exists emp_upd on %I', t);
+    execute format('drop policy if exists emp_del on %I', t);
+    execute format('create policy emp_sel on %I for select to authenticated using (empresa_id = (select aurea_empresa_actual()) and aurea_puede(%L::text[]))', t, '{admin}');
     execute format('create policy emp_ins on %I for insert to authenticated with check (empresa_id = (select aurea_empresa_actual()) and aurea_puede(%L::text[]))', t, '{admin}');
     execute format('create policy emp_upd on %I for update to authenticated using (empresa_id = (select aurea_empresa_actual()) and aurea_puede(%L::text[])) with check (empresa_id = (select aurea_empresa_actual()) and aurea_puede(%L::text[]))', t, '{admin}', '{admin}');
     execute format('create policy emp_del on %I for delete to authenticated using (empresa_id = (select aurea_empresa_actual()) and aurea_puede(%L::text[]))', t, '{admin}');

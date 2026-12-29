@@ -68,7 +68,7 @@ async function asegurarBucket(d: Deps) {
   }
 }
 
-// Valida token + código. Cuenta intentos fallidos. Devuelve { rec } o { res } con la respuesta de error.
+// Valida token + código. El contador de intentos se serializa en Postgres.
 async function accederCon(d: Deps, c: any, token: string, codigo: string) {
   if (!TOKEN_OK.test(token)) return { res: c.json({ error: "Enlace no válido" }, 404) };
   const rec = await d.kv.get(`aprob:${token}`);
@@ -79,46 +79,59 @@ async function accederCon(d: Deps, c: any, token: string, codigo: string) {
   if (Date.parse(rec.expira) < Date.now()) {
     return { res: c.json({ error: "El enlace venció. Pide al estudio uno nuevo.", code: "vencida" }, 410) };
   }
-  const ahora = Date.now();
-  if (rec.bloqueadoHasta && Date.parse(rec.bloqueadoHasta) > ahora) {
-    const min = Math.ceil((Date.parse(rec.bloqueadoHasta) - ahora) / 60000);
+  if (!/^\d{6}$/.test(codigo)) return { res: c.json({ error: "El código tiene 6 dígitos.", code: "formato" }, 400) };
+  const correcto = (await hashCodigo(token, codigo)) === rec.codigoHash;
+  const { data: intento, error } = await d.admin().rpc("aurea_aprobacion_intento", {
+    p_token: token,
+    p_correcto: correcto,
+  });
+  if (error) throw error;
+  if (!intento?.permitido) {
+    const min = Math.max(1, Math.ceil((Date.parse(intento?.bloqueadoHasta) - Date.now()) / 60000));
     return { res: c.json({ error: `Demasiados intentos. Espera ${min} minuto(s) y vuelve a intentarlo.`, code: "bloqueada", esperaMin: min }, 423) };
   }
-  if (rec.bloqueadoHasta) { rec.bloqueadoHasta = null; rec.intentos = 0; }   // el bloqueo ya venció: se reinicia solo
-  if (!/^\d{6}$/.test(codigo)) return { res: c.json({ error: "El código tiene 6 dígitos.", code: "formato" }, 400) };
-  if ((await hashCodigo(token, codigo)) !== rec.codigoHash) {
-    rec.intentos = (rec.intentos || 0) + 1;
-    if (rec.intentos >= MAX_INTENTOS) {
-      rec.bloqueadoHasta = new Date(ahora + MINUTOS_BLOQUEO * 60000).toISOString();
-      await d.kv.set(`aprob:${token}`, rec);
+  if (!correcto) {
+    if (intento?.bloqueadoHasta) {
       return { res: c.json({ error: `Demasiados intentos. Espera ${MINUTOS_BLOQUEO} minutos y vuelve a intentarlo.`, code: "bloqueada", esperaMin: MINUTOS_BLOQUEO }, 423) };
     }
-    await d.kv.set(`aprob:${token}`, rec);
     return { res: c.json({ error: "Código incorrecto", code: "codigo",
-      intentosRestantes: MAX_INTENTOS - rec.intentos }, 401) };
+      intentosRestantes: Math.max(0, MAX_INTENTOS - Number(intento?.intentos || 0)) }, 401) };
   }
-  if (rec.intentos) { rec.intentos = 0; await d.kv.set(`aprob:${token}`, rec); }
   return { rec };
 }
 
 // Enlaces de descarga temporales (1 hora) para el paquete.
 async function enlacesDescarga(d: Deps, rec: any) {
+  const folder = `${rec.empresaId}/${rec.projectId}/${rec.token}`;
+  const { data: stored, error: listError } = await d.admin().storage.from(BUCKET_APROB)
+    .list(folder, { limit: MAX_ARCHIVOS });
+  if (listError) throw listError;
+  const uploaded = new Set((stored || []).map((file: any) => file.name));
+  const missing = rec.archivos.filter((a: any) => !uploaded.has(a.path.slice(folder.length + 1)));
+  if (missing.length) throw new Error("Faltan archivos del paquete en Storage; solicita al estudio que vuelva a publicarlo.");
   const { data, error } = await d.admin().storage.from(BUCKET_APROB)
     .createSignedUrls(rec.archivos.map((a: any) => a.path), 3600);
   if (error) throw error;
   const url = new Map((data || []).map((r: any) => [r.path, r.signedUrl]));
-  return rec.archivos.map((a: any) => ({ nombre: a.nombre, tipo: a.tipo, url: url.get(a.path) || null }));
+  return rec.archivos.map((a: any) => {
+    const signedUrl = url.get(a.path);
+    if (typeof signedUrl !== "string" || !signedUrl) throw new Error(`No se pudo firmar la descarga de ${a.nombre}.`);
+    return { nombre: a.nombre, tipo: a.tipo, url: signedUrl };
+  });
 }
 
 // Resumen para el equipo. No incluye el código ni su hash.
-function resumen(rec: any) {
+async function resumen(d: Deps, rec: any) {
+  const { data: intentos, error } = await d.admin().from("aprobacion_intentos")
+    .select("intentos").eq("token", rec.token).maybeSingle();
+  if (error) throw error;
   return {
     token: rec.token,
     estado: rec.estado,
     creada: rec.creada,
     creadaPor: rec.creadaPor,
     expira: rec.expira,
-    intentos: rec.intentos || 0,
+    intentos: intentos?.intentos || 0,
     archivos: rec.archivos.map((a: any) => a.nombre),
     firma: rec.firma ? { nombre: rec.firma.nombre, documento: rec.firma.documento, fecha: rec.firma.fecha } : null,
     cambios: rec.cambios || null,
@@ -145,7 +158,7 @@ export function registrarAprobacion(app: any, d: Deps) {
       const { data: proy, error: eP } = await auth.client.from("proyectos").select("estado").eq("id", projectId).maybeSingle();
       if (eP || !proy) return c.json({ error: "No tienes acceso a este proyecto" }, 403);
       if (!ESTADOS_PARA_ENVIAR.includes(proy.estado)) {
-        return c.json({ error: `El proyecto está en «${proy.estado}». Solo se puede enviar a aprobación desde «cotizado».`, code: "estado" }, 409);
+        return c.json({ error: `El proyecto está en «${proy.estado}». Solo se puede enviar a aprobación desde «cotizado» o «por_aprobar».`, code: "estado" }, 409);
       }
 
       // Validar todos los archivos antes de crear nada.
@@ -173,22 +186,9 @@ export function registrarAprobacion(app: any, d: Deps) {
         subidas.push({ ...a, path, url: data.signedUrl });
       }
 
-      // Primero el estado del proyecto: si falla, no queda un enlace activo sin estado.
-      const { error: eUp } = await auth.client.from("proyectos").update({ estado: "por_aprobar" }).eq("id", projectId);
-      if (eUp) throw eUp;
-
-      // Un envío nuevo reemplaza al anterior pendiente.
       const anterior = await d.kv.get(`aprob-proy:${empresaId}:${projectId}`);
-      if (anterior) {
-        const viejo = await d.kv.get(`aprob:${anterior}`);
-        if (viejo?.estado === "pendiente") {
-          viejo.estado = "revocada";
-          viejo.motivo = "reemplazada por un envío nuevo";
-          await d.kv.set(`aprob:${anterior}`, viejo);
-        }
-      }
-
-      await d.kv.set(`aprob:${token}`, {
+      const anteriorRec = anterior ? await d.kv.get(`aprob:${anterior}`) : null;
+      const rec = {
         token, empresaId, projectId,
         codigoHash: await hashCodigo(token, codigo),
         estado: "pendiente",
@@ -199,8 +199,43 @@ export function registrarAprobacion(app: any, d: Deps) {
         archivos: subidas.map(({ nombre, tipo, path }) => ({ nombre, tipo, path })),
         firma: null,
         cambios: null,
-      });
-      await d.kv.set(`aprob-proy:${empresaId}:${projectId}`, token);
+      };
+      const { data: cambiado, error: eUp } = await auth.client.from("proyectos")
+        .update({ estado: "por_aprobar" })
+        .eq("id", projectId).in("estado", ESTADOS_PARA_ENVIAR).select("id,estado");
+      if (eUp) throw eUp;
+      if (!cambiado?.length) return c.json({ error: "El proyecto cambió de estado. Vuelve a cargarlo antes de crear la aprobación.", code: "estado" }, 409);
+
+      try {
+        await d.kv.set(`aprob:${token}`, rec);
+        await d.kv.set(`aprob-proy:${empresaId}:${projectId}`, token);
+        if (anterior && anterior !== token) {
+          const viejo = anteriorRec;
+          if (viejo?.estado === "pendiente") {
+            viejo.estado = "revocada";
+            viejo.motivo = "reemplazada por un envío nuevo";
+            await d.kv.set(`aprob:${anterior}`, viejo);
+          }
+        }
+      } catch (kvError) {
+        try {
+          const current = await d.kv.get(`aprob-proy:${empresaId}:${projectId}`);
+          if (current === token) {
+            if (anterior) await d.kv.set(`aprob-proy:${empresaId}:${projectId}`, anterior);
+            else await d.kv.del(`aprob-proy:${empresaId}:${projectId}`);
+          }
+          if (anterior && anteriorRec) await d.kv.set(`aprob:${anterior}`, anteriorRec);
+          await d.kv.del(`aprob:${token}`);
+          if (proy.estado === "cotizado") {
+            const { error: rollbackError } = await s.from("proyectos").update({ estado: "cotizado" })
+              .eq("id", projectId).eq("estado", "por_aprobar");
+            if (rollbackError) console.error("aprobaciones/crear rollback proyecto", rollbackError);
+          }
+        } catch (rollbackError) {
+          console.error("aprobaciones/crear rollback KV", rollbackError);
+        }
+        throw kvError;
+      }
 
       return c.json({ token, codigo, expira, archivos: subidas.map(({ nombre, tipo, url }) => ({ nombre, tipo, url })) });
     } catch (error) {
@@ -219,7 +254,7 @@ export function registrarAprobacion(app: any, d: Deps) {
       }
       const token = await d.kv.get(`aprob-proy:${x.empresaId}:${projectId}`);
       const rec = token ? await d.kv.get(`aprob:${token}`) : null;
-      return c.json({ aprobacion: rec ? resumen(rec) : null });
+      return c.json({ aprobacion: rec ? await resumen(d, rec) : null });
     } catch (error) {
       console.error("aprobaciones/estado", error);
       return c.json({ error: "No se pudo consultar la aprobación" }, 500);
@@ -237,13 +272,28 @@ export function registrarAprobacion(app: any, d: Deps) {
       const token = await d.kv.get(`aprob-proy:${x.empresaId}:${projectId}`);
       const rec = token ? await d.kv.get(`aprob:${token}`) : null;
       if (!rec || rec.estado !== "pendiente") return c.json({ error: "No hay una aprobación pendiente para revocar" }, 409);
-      const { error } = await x.auth.client.from("proyectos").update({ estado: "cotizado" })
-        .eq("id", projectId).eq("estado", "por_aprobar");
+      const { data: actualizado, error } = await x.auth.client.from("proyectos").update({ estado: "cotizado" })
+        .eq("id", projectId).eq("estado", "por_aprobar").select("id");
       if (error) throw error;
+      if (!actualizado?.length) return c.json({ error: "El proyecto cambió de estado. Vuelve a cargar la aprobación.", code: "estado" }, 409);
+      const recAnterior = { ...rec };
       rec.estado = "revocada";
       rec.motivo = "revocada por el estudio";
-      await d.kv.set(`aprob:${token}`, rec);
-      await d.kv.del(`aprob-proy:${x.empresaId}:${projectId}`);
+      try {
+        await d.kv.set(`aprob:${token}`, rec);
+        await d.kv.del(`aprob-proy:${x.empresaId}:${projectId}`);
+      } catch (kvError) {
+        try {
+          await d.kv.set(`aprob:${token}`, recAnterior);
+          await d.kv.set(`aprob-proy:${x.empresaId}:${projectId}`, token);
+        } catch (rollbackKvError) {
+          console.error("aprobaciones/revocar rollback KV", rollbackKvError);
+        }
+        const { error: rollbackError } = await d.admin().from("proyectos").update({ estado: "por_aprobar" })
+          .eq("id", projectId).eq("estado", "cotizado");
+        if (rollbackError) console.error("aprobaciones/revocar rollback proyecto", rollbackError);
+        throw kvError;
+      }
       return c.json({ ok: true });
     } catch (error) {
       console.error("aprobaciones/revocar", error);
@@ -286,24 +336,38 @@ export function registrarAprobacion(app: any, d: Deps) {
       const bytes = Uint8Array.from(atob(m[1]), (ch) => ch.charCodeAt(0));
       const firmaPath = `${rec.empresaId}/${rec.projectId}/${rec.token}/firma.png`;
       const s = d.admin();
-      const { error: eF } = await s.storage.from(BUCKET_APROB).upload(firmaPath, bytes, { contentType: "image/png", upsert: true });
-      if (eF) throw eF;
-
-      // Proyecto primero. Si cambió de estado mientras tanto, no se aprueba.
       const { data: act, error: eP } = await s.from("proyectos").update({ estado: "aprobado" })
         .eq("id", rec.projectId).eq("estado", "por_aprobar").select("id");
       if (eP) throw eP;
       if (!act?.length) return c.json({ error: "El proyecto cambió de estado. Pide al estudio un nuevo enlace.", code: "estado" }, 409);
 
-      rec.estado = "firmada";
-      rec.firma = {
-        nombre, documento,
-        fecha: new Date().toISOString(),
-        ip: c.req.header("x-forwarded-for") || c.req.header("cf-connecting-ip") || null,
-        agente: (c.req.header("user-agent") || "").slice(0, 300) || null,
-        firmaPath,
-      };
-      await d.kv.set(`aprob:${token}`, rec);
+      const recAnterior = { ...rec };
+      try {
+        const { error: eF } = await s.storage.from(BUCKET_APROB).upload(firmaPath, bytes, { contentType: "image/png", upsert: false });
+        if (eF) throw eF;
+
+        rec.estado = "firmada";
+        rec.firma = {
+          nombre, documento,
+          fecha: new Date().toISOString(),
+          ip: c.req.header("x-forwarded-for") || c.req.header("cf-connecting-ip") || null,
+          agente: (c.req.header("user-agent") || "").slice(0, 300) || null,
+          firmaPath,
+        };
+        await d.kv.set(`aprob:${token}`, rec);
+      } catch (error) {
+        try {
+          await d.kv.set(`aprob:${token}`, recAnterior);
+        } catch (rollbackKvError) {
+          console.error("aprobacion/firmar rollback KV", rollbackKvError);
+        }
+        const { error: rollbackError } = await s.from("proyectos").update({ estado: "por_aprobar" })
+          .eq("id", rec.projectId).eq("estado", "aprobado");
+        if (rollbackError) console.error("aprobacion/firmar rollback proyecto", rollbackError);
+        const { error: removeError } = await s.storage.from(BUCKET_APROB).remove([firmaPath]);
+        if (removeError) console.error("aprobacion/firmar rollback firma", removeError);
+        throw error;
+      }
       return c.json({ ok: true, estado: "aprobado" });
     } catch (error) {
       console.error("aprobacion/firmar", error);
@@ -320,12 +384,26 @@ export function registrarAprobacion(app: any, d: Deps) {
       const r = await accederCon(d, c, String(b?.token || ""), String(b?.codigo || ""));
       if (r.res) return r.res;
       const rec = r.rec;
-      const { error } = await d.admin().from("proyectos").update({ estado: "cotizado" })
-        .eq("id", rec.projectId).eq("estado", "por_aprobar");
+      const { data: actualizado, error } = await d.admin().from("proyectos").update({ estado: "cotizado" })
+        .eq("id", rec.projectId).eq("estado", "por_aprobar").select("id");
       if (error) throw error;
+      if (!actualizado?.length) return c.json({ error: "El proyecto cambió de estado. Vuelve a cargar la aprobación.", code: "estado" }, 409);
+      const recAnterior = { ...rec };
       rec.estado = "cambios";
       rec.cambios = { comentario, fecha: new Date().toISOString() };
-      await d.kv.set(`aprob:${b.token}`, rec);
+      try {
+        await d.kv.set(`aprob:${b.token}`, rec);
+      } catch (kvError) {
+        try {
+          await d.kv.set(`aprob:${b.token}`, recAnterior);
+        } catch (rollbackKvError) {
+          console.error("aprobacion/cambios rollback KV", rollbackKvError);
+        }
+        const { error: rollbackError } = await d.admin().from("proyectos").update({ estado: "por_aprobar" })
+          .eq("id", rec.projectId).eq("estado", "cotizado");
+        if (rollbackError) console.error("aprobacion/cambios rollback proyecto", rollbackError);
+        throw kvError;
+      }
       return c.json({ ok: true });
     } catch (error) {
       console.error("aprobacion/cambios", error);
