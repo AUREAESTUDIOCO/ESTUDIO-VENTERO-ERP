@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Aprobación de proyecto · AUREA ESTUDIO</title>
+<title>APROBACIÓN · ESTUDIO VENTERO</title>
 
 <style>
   :root { --negro:#111; --gris:#6b6b6b; --linea:#dcdcdc; --fondo:#fafafa; --acento:#7a1f1f; }
@@ -45,18 +45,18 @@
   <link rel="modulepreload" crossorigin href="./assets/preload-helper-lMf9uHy8.js">
 </head>
 <body>
-<header><b>AUREA ESTUDIO</b></header>
+<header><b>ESTUDIO VENTERO</b></header>
 <main>
 
   <!-- PASO 1: código -->
   <section id="paso-codigo">
-    <h1>Revisa tu proyecto</h1>
-    <p class="sub">Escribe el código de 6 dígitos que te envió el estudio para abrir los documentos.</p>
+    <h1>REVISA TU PROYECTO</h1>
+    <p class="sub">ESCRIBE EL CÓDIGO DE 6 DÍGITOS QUE TE ENVIÓ EL ESTUDIO PARA ABRIR LOS DOCUMENTOS.</p>
     <form id="form-acceso">
-      <label for="codigo">Código</label>
+      <label for="codigo">CÓDIGO</label>
       <input id="codigo" class="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required>
       <br>
-      <button type="submit" id="btn-acceso">Abrir proyecto</button>
+      <button type="submit" id="btn-acceso">ABRIR PROYECTO</button>
     </form>
     <div id="msg-acceso" class="msg"></div>
   </section>
@@ -66,46 +66,46 @@
 
     <section id="bloque-visor">
       <h2>Escena en 3D</h2>
-      <p class="nota" style="margin:0 0 10px">Solo lectura: puedes girar, acercar y alejar la escena. No se puede modificar.</p>
-      <button type="button" id="btn-pantalla" class="btn-sec">Pantalla completa</button>
+      <p class="nota" style="margin:0 0 10px">SOLO LECTURA: PUEDES GIRAR, ACERCAR Y ALEJAR LA ESCENA. NO SE PUEDE MODIFICAR.</p>
+      <button type="button" id="btn-pantalla" class="btn-sec">PANTALLA COMPLETA</button>
       <div id="ed-3d"></div>
       <div id="ed-3d-msg"></div>
     </section>
 
     <section id="bloque-imagen" class="oculto">
-      <h2>Vista general</h2>
+      <h2>VISTA GENERAL</h2>
       <img id="vista-img" class="vista" alt="Vista general de la escena">
     </section>
 
     <section>
-      <h2>Documentos del proyecto</h2>
+      <h2>DOCUMENTOS DEL PPROYECTO</h2>
       <ul id="lista-archivos" class="archivos"></ul>
-      <p class="nota">Los enlaces duran una hora. Si se vencen, vuelve a escribir tu código arriba.</p>
+      <p class="nota">LOS ENLACES DURAN UNA HORA. SI SE VENCEN, VUELVE A ESCRIBIR TU CÓDIGO ARRIBA.</p>
     </section>
 
     <section id="bloque-firma">
-      <h2>Aprobar y firmar</h2>
-      <p class="sub" style="margin-bottom:8px">Al firmar, apruebas el paquete completo. Después de firmar, el proyecto no se puede modificar.</p>
-      <label for="nombre">Nombre completo</label>
+      <h2>APROBAR Y FIRMAR</h2>
+      <p class="sub" style="margin-bottom:8px">AL FIRMAR, APRUEBAS EL PAQUETE COMPLETO. DESPUÉS DE FIRMAR, EL PROYECTO NO SE PUEDE MODIFICAR.</p>
+      <label for="nombre">NOMBRE COMPLETO</label>
       <input id="nombre" type="text" autocomplete="name" maxlength="120">
-      <label for="documento">Número de documento</label>
+      <label for="documento">NÚMERO DE DOCUMENTO</label>
       <input id="documento" type="text" maxlength="20">
-      <label>Firma</label>
+      <label>FIRMA</label>
       <canvas id="firma"></canvas>
-      <div><button type="button" class="sec" id="btn-limpiar">Borrar firma</button></div>
+      <div><button type="button" class="sec" id="btn-limpiar">BORRAR FIRMA</button></div>
       <div class="fila">
         <input id="acepta" type="checkbox">
-        <label for="acepta" style="margin:0;color:var(--negro)">Acepto los documentos de este paquete.</label>
+        <label for="acepta" style="margin:0;color:var(--negro)">ACEPTO LOS DOCUMENTOS DE ESTE PAQUETE</label>
       </div>
-      <button type="button" id="btn-firmar">Aprobar y firmar</button>
+      <button type="button" id="btn-firmar">APROBAR Y FIRMAR</button>
       <div id="msg-firma" class="msg"></div>
     </section>
 
     <section id="bloque-cambios">
-      <h2>¿Necesitas cambios?</h2>
-      <label for="comentario">Describe los cambios</label>
+      <h2>¿NECESITAS CAMBIOS?</h2>
+      <label for="comentario">DESCRIBE LOS CAMBIOS</label>
       <textarea id="comentario" rows="4" maxlength="1000"></textarea>
-      <button type="button" class="sec" id="btn-cambios">Solicitar cambios</button>
+      <button type="button" class="sec" id="btn-cambios">SOLICITAR CAMBIOS</button>
       <div id="msg-cambios" class="msg"></div>
     </section>
   </div>
