@@ -532,6 +532,13 @@ body:has(#ed-ctx-esc:not(.hidden)) #hdr-ctx { display:flex; }
 .kb-c .a{display:flex;gap:4.8px;margin-top:7.2px;flex-wrap:wrap;align-items:center}
 .kb-c .a select{font-size:8.8px;padding:2.4px 3.2px;flex:1 1 72px;min-width:0}
 .kb-v{text-align:center;margin:14.4px 0}
+.co-foot{display:flex;flex-direction:column;gap:12px;width:100%}
+.co-grp{display:flex;flex-direction:column;gap:6px}
+.co-tit{font-family:var(--tit);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.co-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.co-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.co-grid .btn{width:100%}
+.co-acc{justify-content:flex-end;padding-top:10px;border-top:1px solid var(--line)}
 .fila-cli{cursor:pointer}.fila-cli:hover td{background:var(--soft)}
 .fi-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:9.6px 14.4px;margin-bottom:11.2px}
 .fi-g label{display:block;font-size:8.8px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -2051,27 +2058,45 @@ body:is([data-rol="asesor"], [data-rol="produccion"], [data-rol="lectura"]) :is(
           <div id="co-p-mec" class="hidden" style="overflow:auto;max-height:60vh"></div>
           <div id="co-p-pres" class="hidden" style="overflow:auto;max-height:60vh"></div>
         </div>
-        <div class="ed-pie" style="flex-wrap:wrap;gap:8px;align-items:center">
-          <span id="co-msg" class="nota" style="flex:1 1 220px;margin:0"></span>
-          <label style="margin:0" title="Perfiles, zócalos y mesones que quedan uno junto al otro se cortan como una sola pieza (solo entre módulos y sin pasar el formato de la barra, la plancha o la lámina)"><input type="checkbox" id="co-unir" checked> Unir tramos contiguos</label>
-          <label style="margin:0">Hoja PDF</label><select id="co-hoja" style="width:auto"></select>
-          <button class="btn primary" type="button" id="co-xlsx" title="Excel con: resumen, corte por material (con Nº de pieza), listado de módulos, cantos y herrajes">Exportar Excel</button>
-          <button class="btn primary" type="button" id="co-pdf" title="PDF con corte por material, listado de módulos, cantos y herrajes">Exportar PDF</button>
-          <button class="btn" type="button" data-pdfsec="mod" title="Solo módulos y cantidades de la escena">PDF módulos y cantidades</button>
-          <button class="btn" type="button" data-pdfsec="corte" title="Solo listado de corte por material (y perfiles)">PDF listado de corte</button>
-          <button class="btn" type="button" data-pdfsec="lmod" title="Solo listado de módulos (piezas, herrajes, mecanizados)">PDF listado de módulos</button>
-          <button class="btn" type="button" data-pdfsec="cantos" title="Solo cantos con metros lineales">PDF cantos</button>
-          <button class="btn" type="button" data-pdfsec="opt" title="Plano de corte: dónde va cada pieza en cada lámina">PDF optimización de corte</button>
-          <button class="btn" type="button" data-pdfsec="perf" title="Solo perfiles: barras a comprar y cortes">PDF perfiles</button>
-          <button class="btn" type="button" data-pdfsec="mes" title="Solo mesones: cortes y planchas">PDF mesones</button>
-          <button class="btn" type="button" data-pdfsec="mec" title="Plano de mecanizados: taladros, tarugos y bisagras por pieza">PDF mecanizados</button>
-          <button class="btn primary" type="button" id="co-ensam" title="Una página por módulo: dibujo técnico de líneas (isométrico), piezas y pasos de ensamble">Plano de ensamble (PDF)</button>
-          <button class="btn" type="button" id="co-ensam-dxf" title="El mismo dibujo técnico en DXF, con capas (para AutoCAD o para convertir a PDF)">Plano de ensamble (DXF)</button>
-          <label style="margin:0">Etiquetas</label><select id="co-etq" style="width:auto"></select>
-          <button class="btn primary" type="button" id="co-optpdf" title="PDF con el plano de cada lámina: dónde va cada pieza numerada">Plano de corte (PDF)</button>
-          <button class="btn primary" type="button" id="co-etqb" title="Una etiqueta por pieza con su número único, para pegar al cortar">Etiquetas (PDF)</button>
-          <button class="btn" type="button" data-cerrar>Cerrar</button>
-          <button class="btn primary" type="button" id="co-fin" style="background:#2e7d32">Finalizar escena y volver al inicio</button></div>
+        <div class="ed-pie co-foot">
+          <div class="co-grp">
+            <span class="co-tit">Exportar</span>
+            <div class="co-row">
+              <label style="margin:0" title="Perfiles, zócalos y mesones que quedan uno junto al otro se cortan como una sola pieza (solo entre módulos y sin pasar el formato de la barra, la plancha o la lámina)"><input type="checkbox" id="co-unir" checked> Unir tramos contiguos</label>
+              <label style="margin:0">Hoja PDF</label><select id="co-hoja" style="width:auto"></select>
+              <button class="btn primary" type="button" id="co-xlsx" title="Excel con: resumen, corte por material (con Nº de pieza), listado de módulos, cantos y herrajes">Exportar Excel</button>
+              <button class="btn primary" type="button" id="co-pdf" title="PDF con corte por material, listado de módulos, cantos y herrajes">Exportar PDF</button>
+            </div>
+          </div>
+          <div class="co-grp">
+            <span class="co-tit">PDF por sección</span>
+            <div class="co-grid">
+              <button class="btn" type="button" data-pdfsec="mod" title="Solo módulos y cantidades de la escena">PDF módulos y cantidades</button>
+              <button class="btn" type="button" data-pdfsec="corte" title="Solo listado de corte por material (y perfiles)">PDF listado de corte</button>
+              <button class="btn" type="button" data-pdfsec="lmod" title="Solo listado de módulos (piezas, herrajes, mecanizados)">PDF listado de módulos</button>
+              <button class="btn" type="button" data-pdfsec="cantos" title="Solo cantos con metros lineales">PDF cantos</button>
+              <button class="btn" type="button" data-pdfsec="opt" title="Plano de corte: dónde va cada pieza en cada lámina">PDF optimización de corte</button>
+              <button class="btn" type="button" data-pdfsec="perf" title="Solo perfiles: barras a comprar y cortes">PDF perfiles</button>
+              <button class="btn" type="button" data-pdfsec="mes" title="Solo mesones: cortes y planchas">PDF mesones</button>
+              <button class="btn" type="button" data-pdfsec="mec" title="Plano de mecanizados: taladros, tarugos y bisagras por pieza">PDF mecanizados</button>
+            </div>
+          </div>
+          <div class="co-grp">
+            <span class="co-tit">Planos y etiquetas</span>
+            <div class="co-row">
+              <button class="btn primary" type="button" id="co-ensam" title="Una página por módulo: dibujo técnico de líneas (isométrico), piezas y pasos de ensamble">Plano de ensamble (PDF)</button>
+              <button class="btn" type="button" id="co-ensam-dxf" title="El mismo dibujo técnico en DXF, con capas (para AutoCAD o para convertir a PDF)">Plano de ensamble (DXF)</button>
+              <button class="btn primary" type="button" id="co-optpdf" title="PDF con el plano de cada lámina: dónde va cada pieza numerada">Plano de corte (PDF)</button>
+              <label style="margin:0">Etiquetas</label><select id="co-etq" style="width:auto"></select>
+              <button class="btn primary" type="button" id="co-etqb" title="Una etiqueta por pieza con su número único, para pegar al cortar">Etiquetas (PDF)</button>
+            </div>
+          </div>
+          <div class="co-row co-acc">
+            <span id="co-msg" class="nota" style="flex:1 1 220px;margin:0"></span>
+            <button class="btn" type="button" data-cerrar>Cerrar</button>
+            <button class="btn primary" type="button" id="co-fin" style="background:#2e7d32">Finalizar escena y volver al inicio</button>
+          </div>
+        </div>
       </div></div>
 
       <!-- Ventanas emergentes -->
