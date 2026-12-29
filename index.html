@@ -3128,7 +3128,7 @@ body:is([data-rol="asesor"], [data-rol="produccion"], [data-rol="lectura"]) :is(
     });
     // ---------- 3.4) TIRADORES: dos taladros pasantes en el frente, separados el entre-ejes ----------
     M.recorrer(mod.raiz, (n, padre) => {
-      if (n.tipo !== "herraje" || n.categoria !== "Tiradores" || n.grupo === "INSUMOS" || !padre) return;
+      if (n.tipo !== "HERRAJE" || n.categoria !== "TIRADORES" || n.grupo === "INSUMOS" || !padre) return;
       const r = ev[n.id]; if (!r || !r.ok || !(r.cant > 0)) return;
       const H = ev[padre.id]; if (!H || !H.ok) return;
       const hx0 = H.ax, hx1 = H.ax + H.l, hy0 = H.ay, hy1 = H.ay + H.h;
@@ -3299,7 +3299,7 @@ body:is([data-rol="asesor"], [data-rol="produccion"], [data-rol="lectura"]) :is(
   "use strict";
   const UNIDADES = { mm: 1, cm: 10, m: 1000, pulg: 25.4 };
   const TIPOS = {
-    bisagra: { t: "Bisagra", x: "hacia el canto de la puerta donde van las bisagras", o: "centro de la cazoleta, sobre la cara interior de la puerta" },
+    bisagra: { t: "BISAGRA", x: "hacia el canto de la puerta donde van las bisagras", o: "centro de la cazoleta, sobre la cara interior de la puerta" },
     plato: { t: "Plato de bisagra", x: "hacia el frente del mueble", o: "centro del plato, sobre la cara interior del costado" },
     corredera: { t: "Corredera", x: "hacia el fondo del mueble (a lo largo de la corredera)", o: "extremo delantero de la corredera, a la altura de su eje, sobre la cara interior del costado" },
     tornillo: { t: "Tornillo", x: "cualquiera", o: "punto donde entra el tornillo (la cabeza queda hacia +Z)" },
@@ -3307,7 +3307,7 @@ body:is([data-rol="asesor"], [data-rol="produccion"], [data-rol="lectura"]) :is(
     otro: { t: "Otro herraje", x: "cualquiera", o: "punto de instalación sobre la cara de la pieza (se guarda en la biblioteca; no se coloca solo en la escena)" }
   };
   // insumos (tornillería, escuadras, tarugos, minifix…): cada tipo de insumo tiene su propia biblioteca de modelos
-  const INS_USOS = ["Tornillos", "Escuadras", "Tarugos", "Minifix", "Pernos minifix", "Tapatornillos"];
+  const INS_USOS = ["TORNILLOS", "ESCUADRAS", "TARUGOS", "MINIFIX", "SOPORTES", "TAPATORNILLOS"];
   INS_USOS.forEach(u => { TIPOS["ins:" + u] = { t: "Insumo · " + u, x: "cualquiera", o: "punto de aplicación del insumo sobre la cara de la pieza (cabeza o centro del insumo)", ins: true }; });
   const MAXTRI = 250000;
 
@@ -3408,8 +3408,8 @@ body:is([data-rol="asesor"], [data-rol="produccion"], [data-rol="lectura"]) :is(
     else if (ext === "stl") r = parseSTL(buf);
     else if (ext === "dxf") r = parseDXF(new TextDecoder().decode(buf));
     else if (ext === "stp" || ext === "step") r = await parseSTEP(buf);
-    else throw new Error("Formato no admitido (." + ext + "). Usa STEP, DXF, OBJ o STL.");
-    if (!r.n) throw new Error(r.solidos ? "El DXF trae sólidos ACIS (3DSOLID) que no se pueden leer. En AutoCAD conviértelo a malla (CONVTOMESH) y guarda de nuevo como DXF, o exporta STEP / STL." : r.lineas ? "El DXF solo trae líneas, sin caras. Guarda el herraje como sólido/malla 3D, o exporta STEP / STL." : "No se encontró geometría 3D en el archivo.");
+    else throw new Error("Formato no admitido (." + ext + "). USA STEP, DXF, OBJ o STL.");
+    if (!r.n) throw new Error(r.solidos ? "El DXF trae sólidos ACIS (3DSOLID) que no se pueden leer. En AutoCAD conviértelo a malla y guarda de nuevo como DXF, o exporta STEP / STL." : r.lineas ? "El DXF solo trae líneas, sin caras. Guarda el herraje como sólido/malla 3D, o exporta STEP / STL." : "No se encontró geometría 3D en el archivo.");
     if (r.n > MAXTRI) throw new Error("El modelo es muy pesado (" + r.n + " triángulos). Pide al fabricante una versión simplificada.");
     return r;
   }
