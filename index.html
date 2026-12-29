@@ -307,7 +307,7 @@
   .es-tex-v { width:44.8px; height:44.8px; border:1px dashed #acacac; display:flex; align-items:center; justify-content:center; font-size:8px; color:#767676; text-align:center; }
 
 
-/* ===== MODULUM · tema monocromo (negro, grises, blanco; líneas finas) ===== */
+/* ===== VENTRO · tema monocromo (negro, grises, blanco; líneas finas) ===== */
 :root { --ink:#0a0a0a; --muted:#6b6b6b; --line:#cfcfcf; --bg:#efefef; --soft:#e6e6e6; --accent:#0a0a0a; --panel:#ffffff; --gris:#a6a6a6; --carbon:#2f2f2f; --pel:#b3261e; --tit:'Inter Tight','Arial Narrow','Helvetica Neue',Arial,sans-serif; }
 body { font-family:'Inter','Helvetica Neue',Arial,system-ui,sans-serif; background:var(--bg); color:var(--ink); letter-spacing:.005em; }
 h1, h2, h3, nav button, th, .ed-mh b, .ed-mat-t, #ed-props .sec, .ed-2dt, .ed-grupo .gt { font-family:var(--tit); text-transform:none; font-weight:500; }
@@ -564,8 +564,6 @@ body:has(#ed-ctx-esc:not(.hidden)) #hdr-ctx { display:flex; }
   #es-gmenu button:disabled { color:#999; cursor:default; }
   #es-gmenu small { font-weight:400; text-transform:none; letter-spacing:0; opacity:.7; }
 
-/* ===== MODULUM v7.2 · navegación y jerarquía visual mejoradas =====
-   Capa añadida sobre v7.1. No modifica la lógica, los IDs ni el editor 3D. */
 @media (min-width: 901px) {
   body:not(.ed-activo) #app:not(.hidden) header {
     position: fixed;
@@ -755,9 +753,7 @@ body:not(.ed-activo) select { min-height: 28.8px; padding: 6.4px 8px; }
   body:not(.ed-activo) .in-stats { grid-template-columns: 1fr; }
   body:not(.ed-activo) .in-st { min-height: 83.2px; }
 }
-
-
-/* ===== MODULUM v7.3 · flujo guiado del editor ===== */
+  
 .ed-flujo {
   flex: 0 0 auto;
   min-height: 38.4px;
@@ -879,8 +875,6 @@ body.ed-activo .ed-ribbon { margin-top: 5.6px; }
   #ed-mas { margin-left: 0; }
 }
 
-
-/* ===== MODULUM v7.4 · edición contextual, historial y guardado ===== */
 .ed-historial {
   display: inline-flex;
   align-items: center;
@@ -988,8 +982,6 @@ body.ed-activo .ed-ribbon { margin-top: 5.6px; }
   .ed-guardado[data-estado="saving"]::before { animation: none; }
 }
 
-
-/* ===== MODULUM v7.5 · escena organizada por tareas ===== */
 #tab-editor.esc #ed-flujo-esc { display: none !important; }
 body.ed-activo #hdr-esc { gap: 1px; overflow-x: auto; scrollbar-width: thin; }
 body.ed-activo #hdr-esc > button { min-height: 30.4px; padding: 5.6px 8px; gap: 4.8px; }
@@ -1101,8 +1093,6 @@ body.ed-activo #hdr-esc > button[data-t="EDITAR"].sin-seleccion { display: none;
   .es-save-state { display: none; }
 }
 
-
-/* ===== MODULUM v7.7 · recorrido editable y planos ortogonales ===== */
 #es-walk { min-width: 83.2px; }
 #es-walk.on { color: #0a0a0a; border-color: #fff; background: #fff; }
 .walk-hud {
@@ -1197,24 +1187,20 @@ body.walk-mode #ed-3d canvas { cursor: none !important; }
   .walk-info, .walk-blocked { transition: none; }
 }
 
-/* ===== MODULUM v7.8 · flujo cerrado de escena ===== */
 body.scene-flow header nav > button,
 body.scene-flow header nav > [data-tab-ayuda],
 body.scene-flow header nav > #usuario { display: none !important; }
 body.scene-flow header nav { margin-left: 14.4px; }
 body.scene-flow header nav #hdr-esc-info { margin-left: auto; }
 
-/* ===== MODULUM v7.9 · visualización global al 80 % ===== */
 @media print {
   html { zoom: 1; }
 }
 
-/* ===== MODULUM v7.10 · ancho útil completo ===== */
 @media (min-width: 901px) {
   body:not(.ed-activo) #app:not(.hidden) main { width: auto; }
 }
 
-/* ===== MODULUM v7.11 · ficha QR de producción ===== */
 .pieza-qr-view { position:fixed; inset:0; z-index:10000; overflow:auto; padding:22.4px; background:#ededed; color:#111; }
 .pieza-qr-sheet { width:min(864px,100%); margin:auto; padding:19.2px; border:1px solid #bdbdbd; background:#fff; }
 .pieza-qr-head { display:flex; justify-content:space-between; gap:16px; align-items:flex-start; padding-bottom:12.8px; border-bottom:2px solid #111; }
@@ -1237,7 +1223,7 @@ body.scene-flow header nav #hdr-esc-info { margin-left: auto; }
   .pieza-qr-sheet { padding:11.2px; }
   .pieza-qr-grid,.pieza-qr-faces { grid-template-columns:1fr; }
 }
-/* === MODULUM RESPONSIVE BASE (MOVIL, TABLET, PC) === */
+  
 html, body {
   max-width: 100%;
   overflow-x: hidden;
