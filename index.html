@@ -535,16 +535,18 @@ body:has(#ed-ctx-esc:not(.hidden)) #hdr-ctx { display:flex; }
 .co-foot{display:flex;flex-direction:column;gap:12px;width:100%}
 .co-grp{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
 .co-exp .co-row>*{flex:0 0 auto}
-.co-exp{border-top:1px solid var(--line);padding-top:10px}
 .co-tit{font-family:var(--tit);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:center}
 .co-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .co-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .co-grid .btn{width:100%}
 .co-row>*{flex:1 1 auto;text-align:center}
 .co-row>select{text-align:left}
-.co-acc{flex-wrap:nowrap;justify-content:center;padding-top:10px}
+.co-acc{flex-wrap:nowrap;justify-content:center;align-items:center;gap:14px;padding-top:10px;border-top:1px solid var(--line)}
 .co-acc>*{flex:0 0 auto}
-.co-acc>#co-msg{flex:1 1 0;min-width:0;text-align:center}
+.co-acc>*{flex:0 0 auto}
+.co-acc .co-exp{width:auto;border-top:none;padding-top:0}
+#co-msg:empty{display:none}
+#co-msg{text-align:center}
 .fila-cli{cursor:pointer}.fila-cli:hover td{background:var(--soft)}
 .fi-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:9.6px 14.4px;margin-bottom:11.2px}
 .fi-g label{display:block;font-size:8.8px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -2089,20 +2091,20 @@ body:is([data-rol="asesor"], [data-rol="produccion"], [data-rol="lectura"]) :is(
             </div>
           </div>
           <div class="co-row co-acc">
-            <span id="co-msg" class="nota" style="margin:0"></span>
+            <div class="co-grp co-exp">
+              <span class="co-tit">Exportar</span>
+              <div class="co-row">
+                <label style="margin:0" title="Perfiles, zócalos y mesones que quedan uno junto al otro se cortan como una sola pieza (solo entre módulos y sin pasar el formato de la barra, la plancha o la lámina)"><input type="checkbox" id="co-unir" checked> Unir tramos contiguos</label>
+                <label style="margin:0">Hoja PDF</label><select id="co-hoja" style="width:auto"></select>
+                <button class="btn primary" type="button" id="co-xlsx" title="Excel con: resumen, corte por material (con Nº de pieza), listado de módulos, cantos y herrajes">Exportar Excel</button>
+                <button class="btn primary" type="button" id="co-pdf" title="PDF con corte por material, listado de módulos, cantos y herrajes">Exportar PDF</button>
+              </div>
+            </div>
             <button class="btn" type="button" data-cerrar>Cerrar</button>
             <button class="btn primary" type="button" id="co-fin" style="background:#2e7d32">Finalizar escena y volver al inicio</button>
           </div>
+          <span id="co-msg" class="nota" style="margin:0"></span>
 
-          <div class="co-grp co-exp">
-            <span class="co-tit">Exportar</span>
-            <div class="co-row">
-              <label style="margin:0" title="Perfiles, zócalos y mesones que quedan uno junto al otro se cortan como una sola pieza (solo entre módulos y sin pasar el formato de la barra, la plancha o la lámina)"><input type="checkbox" id="co-unir" checked> Unir tramos contiguos</label>
-              <label style="margin:0">Hoja PDF</label><select id="co-hoja" style="width:auto"></select>
-              <button class="btn primary" type="button" id="co-xlsx" title="Excel con: resumen, corte por material (con Nº de pieza), listado de módulos, cantos y herrajes">Exportar Excel</button>
-              <button class="btn primary" type="button" id="co-pdf" title="PDF con corte por material, listado de módulos, cantos y herrajes">Exportar PDF</button>
-            </div>
-          </div>
         </div>
       </div></div>
 
