@@ -690,8 +690,11 @@ body:has(#ed-ctx-esc:not(.hidden)) #hdr-ctx { display:flex; }
   body:not(.ed-activo) #app:not(.hidden) header nav > #clave:hover { color: #fff; background: #202020; border-left-color: #555; }
   body:not(.ed-activo) #app:not(.hidden) header nav > #clave:hover::before { color: #fff; }
   body:not(.ed-activo) #app:not(.hidden) header nav > #clave.hidden { display: none !important; }
-  body:not(.ed-activo) #app:not(.hidden) header #usuario { display: block !important; order: 2; margin-top: auto; padding: 8px 9.6px 6.4px; color: #777; font-size: 8px; line-height: 1.5; letter-spacing: .02em; white-space: pre-line; overflow-wrap: anywhere; }
-  body:not(.ed-activo) #app:not(.hidden) header #salir { order: 3; margin-top: 4.8px; margin-bottom: 57.6px; }
+  body:not(.ed-activo) #app:not(.hidden) header #usuario { display: block !important; order: 3; margin-top: 4.8px; padding: 0 9.6px; width: calc(100% - 19.2px); box-sizing: border-box; min-width: 0; overflow: hidden; }
+  body:not(.ed-activo) #app:not(.hidden) header #usuario .u-n { display: block; color: #ddd; font-size: 11px; line-height: 1.3; letter-spacing: .02em; white-space: nowrap; overflow: hidden; }
+  body:not(.ed-activo) #app:not(.hidden) header #usuario .u-r { display: block; color: #777; font-size: 8px; letter-spacing: .12em; text-transform: uppercase; margin-top: 3px; }
+  body:not(.ed-activo) #app:not(.hidden) header #salir { order: 2; margin-top: auto; margin-bottom: 4.8px; }
+  body.ob-visible:not(.ed-activo) #app:not(.hidden) header #usuario { margin-bottom: 57.6px; }
   body:not(.ed-activo) #app:not(.hidden) main {
     max-width: none;
     margin: 0 auto 0 195.2px;
@@ -1533,7 +1536,7 @@ body:is([data-rol="asesor"], [data-rol="produccion"], [data-rol="lectura"]) :is(
 
 <link rel="manifest" href="./manifest.json" />
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-  <script type="module" crossorigin src="./assets/app-C-FE-3fU.js"></script>
+  <script type="module" crossorigin src="./assets/app-CmYnqmtb.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/preload-helper-lMf9uHy8.js">
 </head>
 <body>
